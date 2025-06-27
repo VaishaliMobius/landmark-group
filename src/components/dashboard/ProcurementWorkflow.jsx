@@ -9,7 +9,7 @@ function ProcurementWorkflow() {
         <div className="relative">
           {/* Desktop Workflow */}
           <div className="hidden md:block">
-            <div className="grid grid-cols-7 gap-4">
+            <div className="grid grid-cols-8 gap-4">
               {/* Step 1 */}
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
@@ -102,7 +102,7 @@ function ProcurementWorkflow() {
               ></motion.div>
             </div>
             
-            <div className="grid grid-cols-7 gap-4">
+            <div className="grid grid-cols-8 gap-4">
               {/* Step 8 */}
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}

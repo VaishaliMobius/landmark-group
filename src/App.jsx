@@ -19,10 +19,12 @@ import VendorOrders from './pages/vendor/VendorOrders';
 import VendorInvoices from './pages/vendor/VendorInvoices';
 import VendorProfile from './pages/vendor/VendorProfile';
 import VendorPerformanceReport from './pages/vendor/VendorPerformanceReport';
+import VendorOnboardingDashboard from './pages/vendor/VendorOnboardingDashboard';
 
 // P2P Process Screens
 import ThreeWayMatching from './pages/p2p/ThreeWayMatching';
 import PaymentProcessing from './pages/p2p/PaymentProcessing';
+import GoodsReceipt from './pages/p2p/GoodsReceipt';
 
 // Analytics Screens
 import ExecutiveDashboard from './pages/analytics/ExecutiveDashboard';
@@ -73,6 +75,7 @@ function App() {
           {/* P2P Process Routes */}
           <Route path="three-way-matching" element={<ThreeWayMatching />} />
           <Route path="payment-processing" element={<PaymentProcessing />} />
+          <Route path="goods-receipt" element={<GoodsReceipt />} />
           
           {/* Analytics Routes */}
           <Route path="executive-dashboard" element={<ExecutiveDashboard />} />
@@ -81,6 +84,7 @@ function App() {
           
           {/* Vendor Management Routes */}
           <Route path="contract-management" element={<ContractManagement />} />
+          <Route path="vendor-onboarding-dashboard" element={<VendorOnboardingDashboard />} />
         </Route>
       </Route>
       

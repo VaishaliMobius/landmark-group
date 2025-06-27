@@ -19,6 +19,7 @@ function Sidebar({ isOpen, onClose }) {
       icon: Users,
       children: [
         { name: 'Vendor Directory', href: '/vendors', icon: Users },
+        { name: 'Onboarding', href: '/vendor-onboarding-dashboard', icon: UserPlus },
         { name: 'Contract Management', href: '/contract-management', icon: FileContract }
       ]
     },
@@ -26,6 +27,7 @@ function Sidebar({ isOpen, onClose }) {
       name: 'Procure-to-Pay', 
       icon: Package,
       children: [
+        { name: 'Goods Receipt', href: '/goods-receipt', icon: Package },
         { name: 'Invoices', href: '/invoices', icon: Receipt },
         { name: 'Approvals', href: '/approvals', icon: CheckCircle },
         { name: '3-Way Matching', href: '/three-way-matching', icon: CheckCircle },
@@ -179,13 +181,13 @@ function Sidebar({ isOpen, onClose }) {
                 })}
               </nav>
             </div>
-            // Footer
+            {/* Footer */}
             <div className="flex-shrink-0 px-4 py-4 border-t border-slate-700">
               <div className="text-xs text-slate-400">
                 <p>&copy; {new Date().getFullYear()} Procurement System</p>
                 <p>Version 1.0.0</p>
-                </div>
               </div>
+            </div>
           </div>
         </div>
       </div>
