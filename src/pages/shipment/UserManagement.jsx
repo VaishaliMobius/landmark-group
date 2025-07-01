@@ -4,42 +4,79 @@ import {
   Users, 
   User, 
   UserPlus, 
-  UserMinus, 
+  UserX, 
   Shield, 
-  Edit, 
-  Trash2, 
   Search, 
   Filter, 
+  Edit, 
+  Trash2, 
   CheckCircle, 
   X, 
-  Save, 
-  Eye, 
-  EyeOff, 
-  Lock, 
   Mail, 
   Phone, 
-  Building, 
+  Calendar, 
   Clock, 
-  AlertTriangle,
-  RefreshCw,
+  Settings, 
+  Lock, 
+  Unlock, 
+  RefreshCw, 
+  Save,
+  Eye,
+  EyeOff,
+  AlertCircle,
   ChevronDown,
   ChevronUp,
-  Settings,
+  Plus,
   Loader2,
-  Plus
+  Key
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { useAuthStore } from '../../stores/authStore';
 
 function UserManagement() {
-  // User roles and permissions
-  const roles = [
+  const navigate = useNavigate();
+  const { user: currentUser } = useAuthStore();
+  
+  const [users, setUsers] = useState([]);
+  const [filteredUsers, setFilteredUsers] = useState([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [roleFilter, setRoleFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [departmentFilter, setDepartmentFilter] = useState('all');
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showResetPasswordModal, setShowResetPasswordModal] = useState(false);
+  const [showPermissionsModal, setShowPermissionsModal] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [newUser, setNewUser] = useState({
+    name: '',
+    email: '',
+    role: 'Logistics Coordinator',
+    department: 'Logistics',
+    status: 'active'
+  });
+  const [isLoading, setIsLoading] = useState(true);
+  const [expandedUsers, setExpandedUsers] = useState({});
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  
+  // Define user roles and their permissions
+  const userRoles = [
     {
-      id: 'admin',
+      id: 'administrator',
       name: 'Administrator',
       description: 'Full system access with all permissions',
       permissions: [
-        'manage_users', 'create_shipment', 'edit_shipment', 'delete_shipment',
-        'manage_documents', 'manage_exceptions', 'manage_customs',
-        'view_analytics', 'configure_system', 'manage_suppliers'
+        'create_shipment', 'edit_shipment', 'delete_shipment',
+        'manage_documents', 'validate_documents',
+        'manage_exceptions', 'resolve_exceptions',
+        'manage_customs', 'file_customs',
+        'track_shipments', 'view_analytics',
+        'create_reports', 'schedule_reports',
+        'customize_dashboard', 'manage_users',
+        'configure_system', 'view_audit_logs'
       ]
     },
     {
@@ -47,9 +84,13 @@ function UserManagement() {
       name: 'Logistics Manager',
       description: 'Manages logistics operations and team members',
       permissions: [
-        'create_shipment', 'edit_shipment', 'manage_documents', 
-        'manage_exceptions', 'manage_customs', 'view_analytics', 
-        'manage_suppliers'
+        'create_shipment', 'edit_shipment',
+        'manage_documents', 'validate_documents',
+        'manage_exceptions', 'resolve_exceptions',
+        'manage_customs', 'file_customs',
+        'track_shipments', 'view_analytics',
+        'create_reports', 'schedule_reports',
+        'customize_dashboard'
       ]
     },
     {
@@ -57,8 +98,10 @@ function UserManagement() {
       name: 'Logistics Coordinator',
       description: 'Handles day-to-day shipment operations',
       permissions: [
-        'create_shipment', 'edit_shipment', 'manage_documents', 
-        'manage_exceptions', 'view_analytics'
+        'create_shipment', 'edit_shipment',
+        'manage_documents', 'validate_documents',
+        'manage_exceptions', 'resolve_exceptions',
+        'track_shipments', 'view_analytics'
       ]
     },
     {
@@ -66,8 +109,10 @@ function UserManagement() {
       name: 'Customs Specialist',
       description: 'Focuses on customs compliance and documentation',
       permissions: [
-        'view_shipment', 'manage_documents', 'manage_customs', 
-        'view_analytics'
+        'view_shipment',
+        'manage_documents', 'validate_documents',
+        'manage_customs', 'file_customs',
+        'track_shipments', 'view_analytics'
       ]
     },
     {
@@ -75,7 +120,10 @@ function UserManagement() {
       name: 'Finance User',
       description: 'Access to financial aspects of shipments',
       permissions: [
-        'view_shipment', 'view_documents', 'view_analytics'
+        'view_shipment',
+        'view_documents',
+        'track_shipments', 'view_analytics',
+        'create_reports'
       ]
     },
     {
@@ -83,7 +131,9 @@ function UserManagement() {
       name: 'Supplier User',
       description: 'External supplier with limited access',
       permissions: [
-        'view_own_shipments', 'upload_documents'
+        'view_shipment',
+        'upload_documents',
+        'track_shipments'
       ]
     },
     {
@@ -91,167 +141,150 @@ function UserManagement() {
       name: 'Read Only User',
       description: 'View-only access to shipment data',
       permissions: [
-        'view_shipment', 'view_documents', 'view_analytics'
+        'view_shipment',
+        'view_documents',
+        'track_shipments'
       ]
     }
   ];
-
-  // Mock users data
-  const [users, setUsers] = useState([
-    {
-      id: 'user-1',
-      name: 'John Anderson',
-      email: 'john.anderson@landmark.com',
-      role: 'admin',
-      department: 'IT',
-      status: 'active',
-      lastLogin: '2024-06-10T08:30:00Z',
-      createdAt: '2023-01-15T10:00:00Z'
-    },
-    {
-      id: 'user-2',
-      name: 'Sarah Wilson',
-      email: 'sarah.wilson@landmark.com',
-      role: 'logistics_manager',
-      department: 'Logistics',
-      status: 'active',
-      lastLogin: '2024-06-09T14:45:00Z',
-      createdAt: '2023-02-20T09:30:00Z'
-    },
-    {
-      id: 'user-3',
-      name: 'Michael Chen',
-      email: 'michael.chen@landmark.com',
-      role: 'logistics_coordinator',
-      department: 'Logistics',
-      status: 'active',
-      lastLogin: '2024-06-10T10:15:00Z',
-      createdAt: '2023-03-10T11:20:00Z'
-    },
-    {
-      id: 'user-4',
-      name: 'Lisa Wang',
-      email: 'lisa.wang@landmark.com',
-      role: 'customs_specialist',
-      department: 'Compliance',
-      status: 'active',
-      lastLogin: '2024-06-08T09:00:00Z',
-      createdAt: '2023-04-05T14:30:00Z'
-    },
-    {
-      id: 'user-5',
-      name: 'David Wilson',
-      email: 'david.wilson@landmark.com',
-      role: 'finance_user',
-      department: 'Finance',
-      status: 'active',
-      lastLogin: '2024-06-07T16:20:00Z',
-      createdAt: '2023-05-12T08:45:00Z'
-    },
-    {
-      id: 'user-6',
-      name: 'Jennifer Martinez',
-      email: 'jennifer.martinez@landmark.com',
-      role: 'logistics_coordinator',
-      department: 'Logistics',
-      status: 'inactive',
-      lastLogin: '2024-05-20T11:30:00Z',
-      createdAt: '2023-06-18T13:15:00Z'
-    },
-    {
-      id: 'user-7',
-      name: 'Robert Johnson',
-      email: 'robert.johnson@techsupply.com',
-      role: 'supplier_user',
-      department: 'External',
-      status: 'active',
-      lastLogin: '2024-06-09T09:45:00Z',
-      createdAt: '2023-07-22T10:10:00Z'
-    },
-    {
-      id: 'user-8',
-      name: 'Emily Davis',
-      email: 'emily.davis@landmark.com',
-      role: 'read_only',
-      department: 'Management',
-      status: 'active',
-      lastLogin: '2024-06-10T13:20:00Z',
-      createdAt: '2023-08-15T09:00:00Z'
-    }
-  ]);
-
-  // State for UI
-  const [searchTerm, setSearchTerm] = useState('');
-  const [departmentFilter, setDepartmentFilter] = useState('all');
-  const [roleFilter, setRoleFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [filteredUsers, setFilteredUsers] = useState([]);
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [showRoleModal, setShowRoleModal] = useState(false);
-  const [selectedUser, setSelectedUser] = useState(null);
-  const [selectedRole, setSelectedRole] = useState(null);
-  const [expandedUsers, setExpandedUsers] = useState({});
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [showFilters, setShowFilters] = useState(false);
   
-  // New user form state
-  const [newUser, setNewUser] = useState({
-    name: '',
-    email: '',
-    password: '',
-    confirmPassword: '',
-    role: '',
-    department: '',
-    status: 'active'
-  });
+  // Define departments
+  const departments = [
+    'Logistics',
+    'Operations',
+    'Finance',
+    'Procurement',
+    'Compliance',
+    'IT',
+    'External'
+  ];
   
-  // Password visibility state
-  const [showPassword, setShowPassword] = useState(false);
-  
-  // Form errors
-  const [formErrors, setFormErrors] = useState({});
+  // Generate mock users
+  useEffect(() => {
+    // Simulate API call
+    setTimeout(() => {
+      const mockUsers = [
+        {
+          id: 'user-1',
+          name: 'John Anderson',
+          email: 'john.anderson@landmark.com',
+          role: 'Administrator',
+          department: 'IT',
+          status: 'active',
+          lastLogin: '2024-06-10T08:30:00Z',
+          createdAt: '2023-01-15T10:00:00Z'
+        },
+        {
+          id: 'user-2',
+          name: 'Sarah Wilson',
+          email: 'sarah.wilson@landmark.com',
+          role: 'Logistics Manager',
+          department: 'Logistics',
+          status: 'active',
+          lastLogin: '2024-06-09T14:45:00Z',
+          createdAt: '2023-02-20T09:15:00Z'
+        },
+        {
+          id: 'user-3',
+          name: 'Michael Chen',
+          email: 'michael.chen@landmark.com',
+          role: 'Logistics Coordinator',
+          department: 'Logistics',
+          status: 'active',
+          lastLogin: '2024-06-10T10:15:00Z',
+          createdAt: '2023-03-10T11:30:00Z'
+        },
+        {
+          id: 'user-4',
+          name: 'Jennifer Martinez',
+          email: 'jennifer.martinez@landmark.com',
+          role: 'Customs Specialist',
+          department: 'Compliance',
+          status: 'active',
+          lastLogin: '2024-06-08T16:20:00Z',
+          createdAt: '2023-04-05T14:00:00Z'
+        },
+        {
+          id: 'user-5',
+          name: 'David Wilson',
+          email: 'david.wilson@landmark.com',
+          role: 'Finance User',
+          department: 'Finance',
+          status: 'active',
+          lastLogin: '2024-06-07T11:10:00Z',
+          createdAt: '2023-05-12T09:30:00Z'
+        },
+        {
+          id: 'user-6',
+          name: 'Lisa Wang',
+          email: 'lisa.wang@landmark.com',
+          role: 'Logistics Coordinator',
+          department: 'Operations',
+          status: 'active',
+          lastLogin: '2024-06-10T09:45:00Z',
+          createdAt: '2023-06-18T13:15:00Z'
+        },
+        {
+          id: 'user-7',
+          name: 'Robert Johnson',
+          email: 'robert.johnson@landmark.com',
+          role: 'Read Only User',
+          department: 'Procurement',
+          status: 'inactive',
+          lastLogin: '2024-05-20T14:30:00Z',
+          createdAt: '2023-07-22T10:45:00Z'
+        },
+        {
+          id: 'user-8',
+          name: 'Global Electronics',
+          email: 'contact@globalelectronics.com',
+          role: 'Supplier User',
+          department: 'External',
+          status: 'active',
+          lastLogin: '2024-06-09T08:15:00Z',
+          createdAt: '2023-08-05T09:00:00Z'
+        }
+      ];
+      
+      setUsers(mockUsers);
+      setFilteredUsers(mockUsers);
+      setIsLoading(false);
+    }, 1000);
+  }, []);
   
   // Filter users when search term or filters change
   useEffect(() => {
-    let filtered = [...users];
-    
-    // Apply search filter
-    if (searchTerm) {
-      filtered = filtered.filter(user => 
-        user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.department.toLowerCase().includes(searchTerm.toLowerCase())
-      );
+    if (users.length > 0) {
+      let filtered = [...users];
+      
+      // Apply search filter
+      if (searchTerm) {
+        filtered = filtered.filter(user => 
+          user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          user.role.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          user.department.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+      }
+      
+      // Apply role filter
+      if (roleFilter !== 'all') {
+        filtered = filtered.filter(user => user.role === roleFilter);
+      }
+      
+      // Apply status filter
+      if (statusFilter !== 'all') {
+        filtered = filtered.filter(user => user.status === statusFilter);
+      }
+      
+      // Apply department filter
+      if (departmentFilter !== 'all') {
+        filtered = filtered.filter(user => user.department === departmentFilter);
+      }
+      
+      setFilteredUsers(filtered);
     }
-    
-    // Apply department filter
-    if (departmentFilter !== 'all') {
-      filtered = filtered.filter(user => user.department === departmentFilter);
-    }
-    
-    // Apply role filter
-    if (roleFilter !== 'all') {
-      filtered = filtered.filter(user => user.role === roleFilter);
-    }
-    
-    // Apply status filter
-    if (statusFilter !== 'all') {
-      filtered = filtered.filter(user => user.status === statusFilter);
-    }
-    
-    setFilteredUsers(filtered);
-  }, [users, searchTerm, departmentFilter, roleFilter, statusFilter]);
-  
-  // Handle refresh
-  const handleRefresh = () => {
-    setIsRefreshing(true);
-    
-    // Simulate refresh
-    setTimeout(() => {
-      setIsRefreshing(false);
-    }, 1500);
-  };
+  }, [users, searchTerm, roleFilter, statusFilter, departmentFilter]);
   
   // Toggle user expansion
   const toggleUserExpansion = (userId) => {
@@ -261,141 +294,103 @@ function UserManagement() {
     }));
   };
   
-  // Handle input change for new user form
-  const handleInputChange = (field, value) => {
-    setNewUser(prev => ({
-      ...prev,
-      [field]: value
-    }));
-    
-    // Clear error when field is edited
-    if (formErrors[field]) {
-      setFormErrors(prev => ({
-        ...prev,
-        [field]: null
-      }));
-    }
-  };
-  
-  // Validate form
-  const validateForm = () => {
-    const errors = {};
-    
-    if (!newUser.name) errors.name = 'Name is required';
-    if (!newUser.email) errors.email = 'Email is required';
-    else if (!/\S+@\S+\.\S+/.test(newUser.email)) errors.email = 'Email is invalid';
-    
-    if (!newUser.password) errors.password = 'Password is required';
-    else if (newUser.password.length < 8) errors.password = 'Password must be at least 8 characters';
-    
-    if (!newUser.confirmPassword) errors.confirmPassword = 'Please confirm password';
-    else if (newUser.password !== newUser.confirmPassword) errors.confirmPassword = 'Passwords do not match';
-    
-    if (!newUser.role) errors.role = 'Role is required';
-    if (!newUser.department) errors.department = 'Department is required';
-    
-    setFormErrors(errors);
-    return Object.keys(errors).length === 0;
-  };
-  
-  // Create new user
+  // Handle create user
   const handleCreateUser = () => {
-    if (!validateForm()) return;
+    if (!newUser.name || !newUser.email || !newUser.role) return;
     
-    // Create new user
-    const newUserObj = {
-      id: `user-${Date.now()}`,
-      name: newUser.name,
-      email: newUser.email,
-      role: newUser.role,
-      department: newUser.department,
-      status: newUser.status,
-      lastLogin: null,
-      createdAt: new Date().toISOString()
-    };
+    // Simulate API call
+    setIsLoading(true);
     
-    setUsers([newUserObj, ...users]);
-    setShowCreateModal(false);
-    
-    // Reset form
-    setNewUser({
-      name: '',
-      email: '',
-      password: '',
-      confirmPassword: '',
-      role: '',
-      department: '',
-      status: 'active'
-    });
+    setTimeout(() => {
+      const newUserId = `user-${Date.now()}`;
+      
+      const createdUser = {
+        id: newUserId,
+        ...newUser,
+        lastLogin: null,
+        createdAt: new Date().toISOString()
+      };
+      
+      setUsers([createdUser, ...users]);
+      setNewUser({
+        name: '',
+        email: '',
+        role: 'Logistics Coordinator',
+        department: 'Logistics',
+        status: 'active'
+      });
+      
+      setShowCreateModal(false);
+      setIsLoading(false);
+    }, 1000);
   };
   
-  // Edit user
+  // Handle edit user
   const handleEditUser = () => {
     if (!selectedUser) return;
     
-    // Update user
-    const updatedUsers = users.map(user => {
-      if (user.id === selectedUser.id) {
-        return selectedUser;
-      }
-      return user;
-    });
+    // Simulate API call
+    setIsLoading(true);
     
-    setUsers(updatedUsers);
-    setShowEditModal(false);
-    setSelectedUser(null);
+    setTimeout(() => {
+      const updatedUsers = users.map(user => 
+        user.id === selectedUser.id ? selectedUser : user
+      );
+      
+      setUsers(updatedUsers);
+      setSelectedUser(null);
+      setShowEditModal(false);
+      setIsLoading(false);
+    }, 1000);
   };
   
-  // Delete user
-  const handleDeleteUser = (userId) => {
-    if (window.confirm('Are you sure you want to delete this user?')) {
-      setUsers(users.filter(user => user.id !== userId));
-    }
+  // Handle delete user
+  const handleDeleteUser = () => {
+    if (!selectedUser) return;
+    
+    // Simulate API call
+    setIsLoading(true);
+    
+    setTimeout(() => {
+      const updatedUsers = users.filter(user => user.id !== selectedUser.id);
+      
+      setUsers(updatedUsers);
+      setSelectedUser(null);
+      setShowDeleteModal(false);
+      setIsLoading(false);
+    }, 1000);
   };
   
-  // Change user status
-  const handleChangeStatus = (userId, status) => {
-    const updatedUsers = users.map(user => {
-      if (user.id === userId) {
-        return {
-          ...user,
-          status
-        };
-      }
-      return user;
-    });
+  // Handle reset password
+  const handleResetPassword = () => {
+    if (!selectedUser || !newPassword) return;
     
-    setUsers(updatedUsers);
+    // Simulate API call
+    setIsLoading(true);
+    
+    setTimeout(() => {
+      // In a real app, this would call an API to reset the password
+      
+      setSelectedUser(null);
+      setNewPassword('');
+      setShowResetPasswordModal(false);
+      setIsLoading(false);
+      
+      // Show success message
+      alert('Password has been reset successfully');
+    }, 1000);
   };
   
-  // Save role changes
-  const handleSaveRole = () => {
-    if (!selectedUser || !selectedRole) return;
-    
-    // Update user role
-    const updatedUsers = users.map(user => {
-      if (user.id === selectedUser.id) {
-        return {
-          ...user,
-          role: selectedRole
-        };
-      }
-      return user;
-    });
-    
-    setUsers(updatedUsers);
-    setShowRoleModal(false);
-    setSelectedUser(null);
-    setSelectedRole(null);
+  // Get user role permissions
+  const getUserPermissions = (roleName) => {
+    const role = userRoles.find(r => r.name === roleName);
+    return role ? role.permissions : [];
   };
   
-  // Get unique departments
-  const departments = [...new Set(users.map(user => user.department))];
-  
-  // Get role name by ID
-  const getRoleName = (roleId) => {
-    const role = roles.find(r => r.id === roleId);
-    return role ? role.name : roleId;
+  // Check if user has permission
+  const hasPermission = (user, permission) => {
+    const permissions = getUserPermissions(user.role);
+    return permissions.includes(permission);
   };
   
   // Get status badge color
@@ -415,25 +410,46 @@ function UserManagement() {
   };
   
   // Get role badge color
-  const getRoleBadgeColor = (roleId) => {
-    switch (roleId) {
-      case 'admin':
+  const getRoleBadgeColor = (role) => {
+    switch (role) {
+      case 'Administrator':
         return 'bg-purple-100 text-purple-800';
-      case 'logistics_manager':
+      case 'Logistics Manager':
         return 'bg-blue-100 text-blue-800';
-      case 'logistics_coordinator':
+      case 'Logistics Coordinator':
         return 'bg-green-100 text-green-800';
-      case 'customs_specialist':
+      case 'Customs Specialist':
         return 'bg-yellow-100 text-yellow-800';
-      case 'finance_user':
-        return 'bg-pink-100 text-pink-800';
-      case 'supplier_user':
+      case 'Finance User':
+        return 'bg-indigo-100 text-indigo-800';
+      case 'Supplier User':
         return 'bg-orange-100 text-orange-800';
-      case 'read_only':
+      case 'Read Only User':
         return 'bg-gray-100 text-gray-800';
       default:
         return 'bg-gray-100 text-gray-800';
     }
+  };
+  
+  // Format date
+  const formatDate = (dateString) => {
+    if (!dateString) return 'Never';
+    return new Date(dateString).toLocaleString();
+  };
+  
+  // Generate random password
+  const generateRandomPassword = () => {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()';
+    let password = '';
+    for (let i = 0; i < 12; i++) {
+      password += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return password;
+  };
+  
+  // Check if current user can manage users
+  const canManageUsers = () => {
+    return currentUser && currentUser.role === 'Administrator';
   };
   
   return (
@@ -446,29 +462,12 @@ function UserManagement() {
         <div className="mt-4 sm:mt-0 flex gap-3">
           <button
             type="button"
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-            className="btn-secondary"
-          >
-            {isRefreshing ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Refreshing...
-              </>
-            ) : (
-              <>
-                <RefreshCw className="w-4 h-4 mr-2" />
-                Refresh
-              </>
-            )}
-          </button>
-          <button
-            type="button"
             onClick={() => setShowCreateModal(true)}
-            className="btn-primary"
+            disabled={!canManageUsers()}
+            className={`btn-primary ${!canManageUsers() ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             <UserPlus className="w-4 h-4 mr-2" />
-            Add User
+            Create User
           </button>
         </div>
       </div>
@@ -481,7 +480,7 @@ function UserManagement() {
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
               <input
                 type="text"
-                placeholder="Search users..."
+                placeholder="Search users by name, email, role..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="input pl-10 w-full"
@@ -496,19 +495,8 @@ function UserManagement() {
               className="input"
             >
               <option value="all">All Roles</option>
-              {roles.map(role => (
-                <option key={role.id} value={role.id}>{role.name}</option>
-              ))}
-            </select>
-            
-            <select
-              value={departmentFilter}
-              onChange={(e) => setDepartmentFilter(e.target.value)}
-              className="input"
-            >
-              <option value="all">All Departments</option>
-              {departments.map(department => (
-                <option key={department} value={department}>{department}</option>
+              {userRoles.map(role => (
+                <option key={role.id} value={role.name}>{role.name}</option>
               ))}
             </select>
             
@@ -520,21 +508,23 @@ function UserManagement() {
               <option value="all">All Statuses</option>
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
+              <option value="locked">Locked</option>
+              <option value="pending">Pending</option>
             </select>
             
             <button
               type="button"
-              onClick={() => setShowFilters(!showFilters)}
+              onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
               className="btn-secondary"
             >
               <Filter className="w-4 h-4 mr-2" />
-              {showFilters ? 'Hide Filters' : 'More Filters'}
+              {showAdvancedFilters ? 'Hide Filters' : 'More Filters'}
             </button>
           </div>
         </div>
         
         {/* Advanced Filters */}
-        {showFilters && (
+        {showAdvancedFilters && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
@@ -545,14 +535,30 @@ function UserManagement() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Department
+                </label>
+                <select
+                  value={departmentFilter}
+                  onChange={(e) => setDepartmentFilter(e.target.value)}
+                  className="input"
+                >
+                  <option value="all">All Departments</option>
+                  {departments.map(department => (
+                    <option key={department} value={department}>{department}</option>
+                  ))}
+                </select>
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
                   Last Login
                 </label>
                 <select className="input">
-                  <option value="all">Any time</option>
+                  <option value="all">Any Time</option>
                   <option value="today">Today</option>
-                  <option value="week">This week</option>
-                  <option value="month">This month</option>
-                  <option value="never">Never logged in</option>
+                  <option value="week">This Week</option>
+                  <option value="month">This Month</option>
+                  <option value="never">Never</option>
                 </select>
               </div>
               
@@ -560,31 +566,12 @@ function UserManagement() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Created Date
                 </label>
-                <div className="flex space-x-2">
-                  <input
-                    type="date"
-                    className="input w-full"
-                    placeholder="From"
-                  />
-                  <input
-                    type="date"
-                    className="input w-full"
-                    placeholder="To"
-                  />
-                </div>
-              </div>
-              
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Permission
-                </label>
                 <select className="input">
-                  <option value="all">Any permission</option>
-                  <option value="manage_users">Manage Users</option>
-                  <option value="create_shipment">Create Shipment</option>
-                  <option value="manage_documents">Manage Documents</option>
-                  <option value="manage_customs">Manage Customs</option>
-                  <option value="view_analytics">View Analytics</option>
+                  <option value="all">Any Time</option>
+                  <option value="today">Today</option>
+                  <option value="week">This Week</option>
+                  <option value="month">This Month</option>
+                  <option value="year">This Year</option>
                 </select>
               </div>
             </div>
@@ -595,12 +582,13 @@ function UserManagement() {
                 onClick={() => {
                   setSearchTerm('');
                   setRoleFilter('all');
-                  setDepartmentFilter('all');
                   setStatusFilter('all');
+                  setDepartmentFilter('all');
                 }}
                 className="btn-secondary"
               >
-                Reset All Filters
+                <RefreshCw className="w-4 h-4 mr-2" />
+                Reset Filters
               </button>
             </div>
           </motion.div>
@@ -608,9 +596,14 @@ function UserManagement() {
       </div>
       
       {/* Users List */}
-      <div className="space-y-4">
-        {filteredUsers.length > 0 ? (
-          filteredUsers.map((user) => (
+      {isLoading ? (
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8 text-center">
+          <Loader2 className="w-12 h-12 text-primary-600 animate-spin mx-auto mb-4" />
+          <p className="text-gray-600">Loading users...</p>
+        </div>
+      ) : filteredUsers.length > 0 ? (
+        <div className="space-y-4">
+          {filteredUsers.map((user) => (
             <div 
               key={user.id}
               className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden"
@@ -623,15 +616,15 @@ function UserManagement() {
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <div className="flex-shrink-0 h-10 w-10 rounded-full bg-gray-100 flex items-center justify-center">
-                        <User className="h-5 w-5 text-gray-500" />
+                      <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
+                        <User className="w-5 h-5 text-gray-500" />
                       </div>
                       <div>
                         <h3 className="text-lg font-medium text-gray-900">{user.name}</h3>
                         <p className="text-sm text-gray-600">{user.email}</p>
                       </div>
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getRoleBadgeColor(user.role)}`}>
-                        {getRoleName(user.role)}
+                        {user.role}
                       </span>
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusBadgeColor(user.status)}`}>
                         {user.status === 'active' ? (
@@ -645,18 +638,16 @@ function UserManagement() {
                     
                     <div className="flex flex-wrap gap-4 text-sm text-gray-600">
                       <div className="flex items-center">
-                        <Building className="w-4 h-4 mr-1 text-gray-400" />
+                        <Users className="w-4 h-4 mr-1 text-gray-400" />
                         <span>Department: {user.department}</span>
                       </div>
-                      {user.lastLogin && (
-                        <div className="flex items-center">
-                          <Clock className="w-4 h-4 mr-1 text-gray-400" />
-                          <span>Last login: {new Date(user.lastLogin).toLocaleDateString()}</span>
-                        </div>
-                      )}
+                      <div className="flex items-center">
+                        <Clock className="w-4 h-4 mr-1 text-gray-400" />
+                        <span>Last Login: {formatDate(user.lastLogin)}</span>
+                      </div>
                       <div className="flex items-center">
                         <Calendar className="w-4 h-4 mr-1 text-gray-400" />
-                        <span>Created: {new Date(user.createdAt).toLocaleDateString()}</span>
+                        <span>Created: {formatDate(user.createdAt)}</span>
                       </div>
                     </div>
                   </div>
@@ -701,7 +692,7 @@ function UserManagement() {
                             </div>
                           </div>
                           <div className="flex items-center">
-                            <Building className="w-5 h-5 text-gray-400 mr-3" />
+                            <Users className="w-5 h-5 text-gray-400 mr-3" />
                             <div>
                               <p className="text-xs text-gray-500">Department</p>
                               <p className="text-sm font-medium text-gray-900">{user.department}</p>
@@ -711,28 +702,24 @@ function UserManagement() {
                             <Shield className="w-5 h-5 text-gray-400 mr-3" />
                             <div>
                               <p className="text-xs text-gray-500">Role</p>
-                              <p className="text-sm font-medium text-gray-900">{getRoleName(user.role)}</p>
+                              <p className="text-sm font-medium text-gray-900">{user.role}</p>
                             </div>
                           </div>
                         </div>
                       </div>
                       
-                      {/* User Activity */}
+                      {/* Activity Information */}
                       <div className="mt-4">
-                        <h4 className="text-sm font-medium text-gray-900 mb-3">User Activity</h4>
+                        <h4 className="text-sm font-medium text-gray-900 mb-3">Activity Information</h4>
                         <div className="bg-white p-4 rounded-lg border border-gray-200">
                           <div className="space-y-3">
                             <div className="flex justify-between">
                               <span className="text-sm text-gray-600">Last Login:</span>
-                              <span className="text-sm font-medium text-gray-900">
-                                {user.lastLogin ? new Date(user.lastLogin).toLocaleString() : 'Never'}
-                              </span>
+                              <span className="text-sm font-medium text-gray-900">{formatDate(user.lastLogin)}</span>
                             </div>
                             <div className="flex justify-between">
                               <span className="text-sm text-gray-600">Account Created:</span>
-                              <span className="text-sm font-medium text-gray-900">
-                                {new Date(user.createdAt).toLocaleString()}
-                              </span>
+                              <span className="text-sm font-medium text-gray-900">{formatDate(user.createdAt)}</span>
                             </div>
                             <div className="flex justify-between">
                               <span className="text-sm text-gray-600">Status:</span>
@@ -745,108 +732,239 @@ function UserManagement() {
                           </div>
                         </div>
                       </div>
+                      
+                      {/* User Actions */}
+                      {canManageUsers() && (
+                        <div className="mt-4 flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedUser(user);
+                              setShowEditModal(true);
+                            }}
+                            className="btn-secondary text-sm"
+                          >
+                            <Edit className="w-4 h-4 mr-1" />
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedUser(user);
+                              setShowResetPasswordModal(true);
+                            }}
+                            className="btn-secondary text-sm"
+                          >
+                            <Key className="w-4 h-4 mr-1" />
+                            Reset Password
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedUser({
+                                ...user,
+                                status: user.status === 'active' ? 'inactive' : 'active'
+                              });
+                              setShowEditModal(true);
+                            }}
+                            className="btn-secondary text-sm"
+                          >
+                            {user.status === 'active' ? (
+                              <>
+                                <Lock className="w-4 h-4 mr-1" />
+                                Deactivate
+                              </>
+                            ) : (
+                              <>
+                                <Unlock className="w-4 h-4 mr-1" />
+                                Activate
+                              </>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedUser(user);
+                              setShowDeleteModal(true);
+                            }}
+                            className="btn-danger text-sm"
+                          >
+                            <Trash2 className="w-4 h-4 mr-1" />
+                            Delete
+                          </button>
+                        </div>
+                      )}
                     </div>
                     
                     {/* Permissions */}
                     <div>
-                      <h4 className="text-sm font-medium text-gray-900 mb-3">Permissions</h4>
-                      <div className="bg-white p-4 rounded-lg border border-gray-200">
-                        <div className="space-y-2">
-                          {roles.find(r => r.id === user.role)?.permissions.map((permission, index) => (
-                            <div key={index} className="flex items-center">
-                              <CheckCircle className="w-4 h-4 text-green-500 mr-2" />
-                              <span className="text-sm text-gray-700 capitalize">
-                                {permission.replace(/_/g, ' ')}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                        
-                        <div className="mt-4 pt-4 border-t border-gray-200">
+                      <div className="flex items-center justify-between mb-3">
+                        <h4 className="text-sm font-medium text-gray-900">Permissions</h4>
+                        {canManageUsers() && (
                           <button
                             type="button"
-                            onClick={() => {
+                            onClick={(e) => {
+                              e.stopPropagation();
                               setSelectedUser(user);
-                              setSelectedRole(user.role);
-                              setShowRoleModal(true);
+                              setShowPermissionsModal(true);
                             }}
                             className="text-primary-600 hover:text-primary-800 text-sm font-medium flex items-center"
                           >
-                            <Edit className="w-4 h-4 mr-1" />
-                            Change Role
+                            <Shield className="w-4 h-4 mr-1" />
+                            View Details
                           </button>
-                        </div>
+                        )}
                       </div>
                       
-                      {/* Actions */}
-                      <div className="mt-4 flex space-x-3">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedUser(user);
-                            setShowEditModal(true);
-                          }}
-                          className="btn-secondary text-sm"
-                        >
-                          <Edit className="w-4 h-4 mr-1" />
-                          Edit User
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleChangeStatus(user.id, user.status === 'active' ? 'inactive' : 'active')}
-                          className={`btn-secondary text-sm ${
-                            user.status === 'active' ? 'text-red-600 hover:text-red-700' : 'text-green-600 hover:text-green-700'
-                          }`}
-                        >
-                          {user.status === 'active' ? (
-                            <>
-                              <X className="w-4 h-4 mr-1" />
-                              Deactivate
-                            </>
-                          ) : (
-                            <>
-                              <CheckCircle className="w-4 h-4 mr-1" />
-                              Activate
-                            </>
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteUser(user.id)}
-                          className="btn-danger text-sm"
-                        >
-                          <Trash2 className="w-4 h-4 mr-1" />
-                          Delete
-                        </button>
+                      <div className="bg-white p-4 rounded-lg border border-gray-200">
+                        <div className="space-y-2">
+                          {/* Shipment Management */}
+                          <div>
+                            <h5 className="text-xs font-medium text-gray-700 mb-1">Shipment Management</h5>
+                            <div className="flex flex-wrap gap-2">
+                              {['create_shipment', 'edit_shipment', 'delete_shipment', 'view_shipment'].map(permission => (
+                                <span 
+                                  key={permission}
+                                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs ${
+                                    hasPermission(user, permission) ? 
+                                    'bg-green-100 text-green-800' : 
+                                    'bg-gray-100 text-gray-400 line-through'
+                                  }`}
+                                >
+                                  {permission.replace(/_/g, ' ')}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                          
+                          {/* Document Management */}
+                          <div>
+                            <h5 className="text-xs font-medium text-gray-700 mb-1">Document Management</h5>
+                            <div className="flex flex-wrap gap-2">
+                              {['manage_documents', 'validate_documents', 'view_documents', 'upload_documents'].map(permission => (
+                                <span 
+                                  key={permission}
+                                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs ${
+                                    hasPermission(user, permission) ? 
+                                    'bg-green-100 text-green-800' : 
+                                    'bg-gray-100 text-gray-400 line-through'
+                                  }`}
+                                >
+                                  {permission.replace(/_/g, ' ')}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                          
+                          {/* Exception Management */}
+                          <div>
+                            <h5 className="text-xs font-medium text-gray-700 mb-1">Exception Management</h5>
+                            <div className="flex flex-wrap gap-2">
+                              {['manage_exceptions', 'resolve_exceptions'].map(permission => (
+                                <span 
+                                  key={permission}
+                                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs ${
+                                    hasPermission(user, permission) ? 
+                                    'bg-green-100 text-green-800' : 
+                                    'bg-gray-100 text-gray-400 line-through'
+                                  }`}
+                                >
+                                  {permission.replace(/_/g, ' ')}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                          
+                          {/* Customs Management */}
+                          <div>
+                            <h5 className="text-xs font-medium text-gray-700 mb-1">Customs Management</h5>
+                            <div className="flex flex-wrap gap-2">
+                              {['manage_customs', 'file_customs'].map(permission => (
+                                <span 
+                                  key={permission}
+                                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs ${
+                                    hasPermission(user, permission) ? 
+                                    'bg-green-100 text-green-800' : 
+                                    'bg-gray-100 text-gray-400 line-through'
+                                  }`}
+                                >
+                                  {permission.replace(/_/g, ' ')}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                          
+                          {/* Analytics & Reporting */}
+                          <div>
+                            <h5 className="text-xs font-medium text-gray-700 mb-1">Analytics & Reporting</h5>
+                            <div className="flex flex-wrap gap-2">
+                              {['track_shipments', 'view_analytics', 'create_reports', 'schedule_reports', 'customize_dashboard'].map(permission => (
+                                <span 
+                                  key={permission}
+                                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs ${
+                                    hasPermission(user, permission) ? 
+                                    'bg-green-100 text-green-800' : 
+                                    'bg-gray-100 text-gray-400 line-through'
+                                  }`}
+                                >
+                                  {permission.replace(/_/g, ' ')}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                          
+                          {/* Administration */}
+                          <div>
+                            <h5 className="text-xs font-medium text-gray-700 mb-1">Administration</h5>
+                            <div className="flex flex-wrap gap-2">
+                              {['manage_users', 'configure_system', 'view_audit_logs'].map(permission => (
+                                <span 
+                                  key={permission}
+                                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs ${
+                                    hasPermission(user, permission) ? 
+                                    'bg-green-100 text-green-800' : 
+                                    'bg-gray-100 text-gray-400 line-through'
+                                  }`}
+                                >
+                                  {permission.replace(/_/g, ' ')}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </motion.div>
               )}
             </div>
-          ))
-        ) : (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8 text-center">
-            <Users className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h2 className="text-lg font-medium text-gray-900 mb-1">No Users Found</h2>
-            <p className="text-gray-500 mb-6">
-              {searchTerm || roleFilter !== 'all' || departmentFilter !== 'all' || statusFilter !== 'all' ? 
-                'No users match your current filters. Try adjusting your search criteria.' : 
-                'There are no users in the system yet. Add a user to get started.'}
-            </p>
-            {!searchTerm && roleFilter === 'all' && departmentFilter === 'all' && statusFilter === 'all' && (
-              <button
-                type="button"
-                onClick={() => setShowCreateModal(true)}
-                className="btn-primary"
-              >
-                <UserPlus className="w-4 h-4 mr-2" />
-                Add First User
-              </button>
-            )}
-          </div>
-        )}
-      </div>
+          ))}
+        </div>
+      ) : (
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8 text-center">
+          <Users className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+          <h2 className="text-lg font-medium text-gray-900 mb-1">No Users Found</h2>
+          <p className="text-gray-500 mb-6">
+            {searchTerm || roleFilter !== 'all' || statusFilter !== 'all' || departmentFilter !== 'all' ? 
+              'No users match your current filters. Try adjusting your search criteria.' : 
+              'There are no users in the system yet.'}
+          </p>
+          {!searchTerm && roleFilter === 'all' && statusFilter === 'all' && departmentFilter === 'all' && canManageUsers() && (
+            <button
+              type="button"
+              onClick={() => setShowCreateModal(true)}
+              className="btn-primary"
+            >
+              <UserPlus className="w-4 h-4 mr-2" />
+              Create First User
+            </button>
+          )}
+        </div>
+      )}
       
       {/* Create User Modal */}
       {showCreateModal && (
@@ -854,11 +972,11 @@ function UserManagement() {
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto"
+            className="bg-white rounded-lg shadow-xl max-w-lg w-full mx-4"
           >
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold text-gray-900">Add New User</h2>
+                <h2 className="text-xl font-semibold text-gray-900">Create New User</h2>
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
@@ -869,154 +987,93 @@ function UserManagement() {
               </div>
               
               <div className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Full Name
-                    </label>
-                    <input
-                      type="text"
-                      value={newUser.name}
-                      onChange={(e) => handleInputChange('name', e.target.value)}
-                      className={`input ${formErrors.name ? 'border-red-300' : ''}`}
-                      placeholder="Enter full name"
-                    />
-                    {formErrors.name && <p className="mt-1 text-sm text-red-600">{formErrors.name}</p>}
-                  </div>
-                  
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Email Address
-                    </label>
-                    <input
-                      type="email"
-                      value={newUser.email}
-                      onChange={(e) => handleInputChange('email', e.target.value)}
-                      className={`input ${formErrors.email ? 'border-red-300' : ''}`}
-                      placeholder="Enter email address"
-                    />
-                    {formErrors.email && <p className="mt-1 text-sm text-red-600">{formErrors.email}</p>}
-                  </div>
-                  
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Password
-                    </label>
-                    <div className="relative">
-                      <input
-                        type={showPassword ? 'text' : 'password'}
-                        value={newUser.password}
-                        onChange={(e) => handleInputChange('password', e.target.value)}
-                        className={`input pr-10 ${formErrors.password ? 'border-red-300' : ''}`}
-                        placeholder="Enter password"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute inset-y-0 right-0 pr-3 flex items-center"
-                      >
-                        {showPassword ? (
-                          <EyeOff className="h-5 w-5 text-gray-400" />
-                        ) : (
-                          <Eye className="h-5 w-5 text-gray-400" />
-                        )}
-                      </button>
-                    </div>
-                    {formErrors.password && <p className="mt-1 text-sm text-red-600">{formErrors.password}</p>}
-                  </div>
-                  
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Confirm Password
-                    </label>
-                    <input
-                      type="password"
-                      value={newUser.confirmPassword}
-                      onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
-                      className={`input ${formErrors.confirmPassword ? 'border-red-300' : ''}`}
-                      placeholder="Confirm password"
-                    />
-                    {formErrors.confirmPassword && <p className="mt-1 text-sm text-red-600">{formErrors.confirmPassword}</p>}
-                  </div>
-                  
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Role
-                    </label>
-                    <select
-                      value={newUser.role}
-                      onChange={(e) => handleInputChange('role', e.target.value)}
-                      className={`input ${formErrors.role ? 'border-red-300' : ''}`}
-                    >
-                      <option value="">Select a role...</option>
-                      {roles.map(role => (
-                        <option key={role.id} value={role.id}>{role.name}</option>
-                      ))}
-                    </select>
-                    {formErrors.role && <p className="mt-1 text-sm text-red-600">{formErrors.role}</p>}
-                  </div>
-                  
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Department
-                    </label>
-                    <select
-                      value={newUser.department}
-                      onChange={(e) => handleInputChange('department', e.target.value)}
-                      className={`input ${formErrors.department ? 'border-red-300' : ''}`}
-                    >
-                      <option value="">Select a department...</option>
-                      <option value="IT">IT</option>
-                      <option value="Logistics">Logistics</option>
-                      <option value="Finance">Finance</option>
-                      <option value="Compliance">Compliance</option>
-                      <option value="Management">Management</option>
-                      <option value="External">External</option>
-                    </select>
-                    {formErrors.department && <p className="mt-1 text-sm text-red-600">{formErrors.department}</p>}
-                  </div>
-                  
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Status
-                    </label>
-                    <select
-                      value={newUser.status}
-                      onChange={(e) => handleInputChange('status', e.target.value)}
-                      className="input"
-                    >
-                      <option value="active">Active</option>
-                      <option value="inactive">Inactive</option>
-                    </select>
-                  </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    value={newUser.name}
+                    onChange={(e) => setNewUser({...newUser, name: e.target.value})}
+                    className="input"
+                    placeholder="Enter full name"
+                  />
                 </div>
                 
-                {newUser.role && (
-                  <div className="bg-blue-50 p-4 rounded-lg">
-                    <div className="flex">
-                      <div className="flex-shrink-0">
-                        <Shield className="h-5 w-5 text-blue-400" />
-                      </div>
-                      <div className="ml-3">
-                        <h3 className="text-sm font-medium text-blue-800">Role: {getRoleName(newUser.role)}</h3>
-                        <div className="mt-2 text-sm text-blue-700">
-                          <p>{roles.find(r => r.id === newUser.role)?.description}</p>
-                        </div>
-                        <div className="mt-2">
-                          <h4 className="text-xs font-medium text-blue-800 mb-1">Permissions:</h4>
-                          <ul className="space-y-1">
-                            {roles.find(r => r.id === newUser.role)?.permissions.map((permission, index) => (
-                              <li key={index} className="text-xs text-blue-700 flex items-center">
-                                <CheckCircle className="w-3 h-3 mr-1 text-blue-500" />
-                                <span className="capitalize">{permission.replace(/_/g, ' ')}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    value={newUser.email}
+                    onChange={(e) => setNewUser({...newUser, email: e.target.value})}
+                    className="input"
+                    placeholder="Enter email address"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Role
+                  </label>
+                  <select
+                    value={newUser.role}
+                    onChange={(e) => setNewUser({...newUser, role: e.target.value})}
+                    className="input"
+                  >
+                    {userRoles.map(role => (
+                      <option key={role.id} value={role.name}>{role.name}</option>
+                    ))}
+                  </select>
+                  <p className="mt-1 text-xs text-gray-500">
+                    {userRoles.find(role => role.name === newUser.role)?.description}
+                  </p>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Department
+                  </label>
+                  <select
+                    value={newUser.department}
+                    onChange={(e) => setNewUser({...newUser, department: e.target.value})}
+                    className="input"
+                  >
+                    {departments.map(department => (
+                      <option key={department} value={department}>{department}</option>
+                    ))}
+                  </select>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Status
+                  </label>
+                  <select
+                    value={newUser.status}
+                    onChange={(e) => setNewUser({...newUser, status: e.target.value})}
+                    className="input"
+                  >
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                    <option value="pending">Pending</option>
+                  </select>
+                </div>
+                
+                <div className="bg-blue-50 p-4 rounded-md">
+                  <div className="flex">
+                    <div className="flex-shrink-0">
+                      <Key className="h-5 w-5 text-blue-400" />
+                    </div>
+                    <div className="ml-3">
+                      <h3 className="text-sm font-medium text-blue-800">Password Information</h3>
+                      <div className="mt-2 text-sm text-blue-700">
+                        <p>A temporary password will be generated and sent to the user's email address.</p>
                       </div>
                     </div>
                   </div>
-                )}
+                </div>
               </div>
               
               <div className="mt-6 flex justify-end space-x-3">
@@ -1030,10 +1087,20 @@ function UserManagement() {
                 <button
                   type="button"
                   onClick={handleCreateUser}
+                  disabled={!newUser.name || !newUser.email || !newUser.role || isLoading}
                   className="btn-primary"
                 >
-                  <UserPlus className="w-4 h-4 mr-2" />
-                  Create User
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Creating...
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus className="w-4 h-4 mr-2" />
+                      Create User
+                    </>
+                  )}
                 </button>
               </div>
             </div>
@@ -1047,7 +1114,7 @@ function UserManagement() {
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto"
+            className="bg-white rounded-lg shadow-xl max-w-lg w-full mx-4"
           >
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
@@ -1065,108 +1132,77 @@ function UserManagement() {
               </div>
               
               <div className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Full Name
-                    </label>
-                    <input
-                      type="text"
-                      value={selectedUser.name}
-                      onChange={(e) => setSelectedUser({...selectedUser, name: e.target.value})}
-                      className="input"
-                      placeholder="Enter full name"
-                    />
-                  </div>
-                  
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Email Address
-                    </label>
-                    <input
-                      type="email"
-                      value={selectedUser.email}
-                      onChange={(e) => setSelectedUser({...selectedUser, email: e.target.value})}
-                      className="input"
-                      placeholder="Enter email address"
-                    />
-                  </div>
-                  
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Department
-                    </label>
-                    <select
-                      value={selectedUser.department}
-                      onChange={(e) => setSelectedUser({...selectedUser, department: e.target.value})}
-                      className="input"
-                    >
-                      <option value="">Select a department...</option>
-                      <option value="IT">IT</option>
-                      <option value="Logistics">Logistics</option>
-                      <option value="Finance">Finance</option>
-                      <option value="Compliance">Compliance</option>
-                      <option value="Management">Management</option>
-                      <option value="External">External</option>
-                    </select>
-                  </div>
-                  
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Status
-                    </label>
-                    <select
-                      value={selectedUser.status}
-                      onChange={(e) => setSelectedUser({...selectedUser, status: e.target.value})}
-                      className="input"
-                    >
-                      <option value="active">Active</option>
-                      <option value="inactive">Inactive</option>
-                    </select>
-                  </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    value={selectedUser.name}
+                    onChange={(e) => setSelectedUser({...selectedUser, name: e.target.value})}
+                    className="input"
+                  />
                 </div>
                 
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-sm font-medium text-gray-900">Role: {getRoleName(selectedUser.role)}</h3>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowEditModal(false);
-                        setSelectedRole(selectedUser.role);
-                        setShowRoleModal(true);
-                      }}
-                      className="text-primary-600 hover:text-primary-800 text-sm font-medium flex items-center"
-                    >
-                      <Edit className="w-4 h-4 mr-1" />
-                      Change Role
-                    </button>
-                  </div>
-                  <p className="text-sm text-gray-600">
-                    {roles.find(r => r.id === selectedUser.role)?.description}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    value={selectedUser.email}
+                    onChange={(e) => setSelectedUser({...selectedUser, email: e.target.value})}
+                    className="input"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Role
+                  </label>
+                  <select
+                    value={selectedUser.role}
+                    onChange={(e) => setSelectedUser({...selectedUser, role: e.target.value})}
+                    className="input"
+                  >
+                    {userRoles.map(role => (
+                      <option key={role.id} value={role.name}>{role.name}</option>
+                    ))}
+                  </select>
+                  <p className="mt-1 text-xs text-gray-500">
+                    {userRoles.find(role => role.name === selectedUser.role)?.description}
                   </p>
                 </div>
                 
-                <div className="bg-yellow-50 p-4 rounded-lg">
-                  <div className="flex">
-                    <div className="flex-shrink-0">
-                      <Lock className="h-5 w-5 text-yellow-400" />
-                    </div>
-                    <div className="ml-3">
-                      <h3 className="text-sm font-medium text-yellow-800">Reset Password</h3>
-                      <div className="mt-2 text-sm text-yellow-700">
-                        <p>To reset the user's password, use the button below. The user will receive an email with instructions.</p>
-                      </div>
-                      <div className="mt-2">
-                        <button
-                          type="button"
-                          className="text-sm font-medium text-yellow-800 hover:text-yellow-900"
-                        >
-                          Send Password Reset Email
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Department
+                  </label>
+                  <select
+                    value={selectedUser.department}
+                    onChange={(e) => setSelectedUser({...selectedUser, department: e.target.value})}
+                    className="input"
+                  >
+                    {departments.map(department => (
+                      <option key={department} value={department}>{department}</option>
+                    ))}
+                  </select>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Status
+                  </label>
+                  <select
+                    value={selectedUser.status}
+                    onChange={(e) => setSelectedUser({...selectedUser, status: e.target.value})}
+                    className="input"
+                  >
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                    <option value="locked">Locked</option>
+                    <option value="pending">Pending</option>
+                  </select>
                 </div>
               </div>
               
@@ -1184,10 +1220,20 @@ function UserManagement() {
                 <button
                   type="button"
                   onClick={handleEditUser}
+                  disabled={!selectedUser.name || !selectedUser.email || !selectedUser.role || isLoading}
                   className="btn-primary"
                 >
-                  <Save className="w-4 h-4 mr-2" />
-                  Save Changes
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-4 h-4 mr-2" />
+                      Save Changes
+                    </>
+                  )}
                 </button>
               </div>
             </div>
@@ -1195,23 +1241,22 @@ function UserManagement() {
         </div>
       )}
       
-      {/* Change Role Modal */}
-      {showRoleModal && selectedUser && (
+      {/* Delete User Modal */}
+      {showDeleteModal && selectedUser && (
         <div className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center z-50">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto"
+            className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4"
           >
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold text-gray-900">Change User Role</h2>
+                <h2 className="text-xl font-semibold text-gray-900">Delete User</h2>
                 <button
                   type="button"
                   onClick={() => {
-                    setShowRoleModal(false);
+                    setShowDeleteModal(false);
                     setSelectedUser(null);
-                    setSelectedRole(null);
                   }}
                   className="text-gray-400 hover:text-gray-500"
                 >
@@ -1220,58 +1265,27 @@ function UserManagement() {
               </div>
               
               <div className="mb-6">
-                <p className="text-gray-600">
-                  Changing the role for <span className="font-medium">{selectedUser.name}</span> will update their permissions and access levels.
-                </p>
-              </div>
-              
-              <div className="space-y-4">
-                {roles.map((role) => (
-                  <div 
-                    key={role.id}
-                    className={`p-4 rounded-lg border ${
-                      selectedRole === role.id ? 'border-primary-500 bg-primary-50' : 'border-gray-200 hover:border-primary-300 hover:bg-gray-50'
-                    } cursor-pointer transition-colors`}
-                    onClick={() => setSelectedRole(role.id)}
-                  >
-                    <div className="flex items-center">
-                      <div className={`h-5 w-5 rounded-full border ${
-                        selectedRole === role.id ? 'border-primary-500' : 'border-gray-300'
-                      } flex items-center justify-center`}>
-                        {selectedRole === role.id && (
-                          <div className="h-3 w-3 rounded-full bg-primary-500"></div>
-                        )}
-                      </div>
-                      <div className="ml-3">
-                        <h3 className="text-sm font-medium text-gray-900">{role.name}</h3>
-                        <p className="text-sm text-gray-600">{role.description}</p>
+                <div className="bg-red-50 p-4 rounded-md">
+                  <div className="flex">
+                    <div className="flex-shrink-0">
+                      <AlertCircle className="h-5 w-5 text-red-400" />
+                    </div>
+                    <div className="ml-3">
+                      <h3 className="text-sm font-medium text-red-800">Confirm User Deletion</h3>
+                      <div className="mt-2 text-sm text-red-700">
+                        <p>Are you sure you want to delete the user <strong>{selectedUser.name}</strong>? This action cannot be undone.</p>
                       </div>
                     </div>
-                    
-                    {selectedRole === role.id && (
-                      <div className="mt-3 ml-8">
-                        <h4 className="text-xs font-medium text-gray-700 mb-1">Permissions:</h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-1">
-                          {role.permissions.map((permission, index) => (
-                            <div key={index} className="flex items-center">
-                              <CheckCircle className="w-3 h-3 text-primary-500 mr-1" />
-                              <span className="text-xs text-gray-600 capitalize">{permission.replace(/_/g, ' ')}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
                   </div>
-                ))}
+                </div>
               </div>
               
-              <div className="mt-6 flex justify-end space-x-3">
+              <div className="flex justify-end space-x-3">
                 <button
                   type="button"
                   onClick={() => {
-                    setShowRoleModal(false);
+                    setShowDeleteModal(false);
                     setSelectedUser(null);
-                    setSelectedRole(null);
                   }}
                   className="btn-secondary"
                 >
@@ -1279,12 +1293,314 @@ function UserManagement() {
                 </button>
                 <button
                   type="button"
-                  onClick={handleSaveRole}
-                  disabled={!selectedRole}
+                  onClick={handleDeleteUser}
+                  disabled={isLoading}
+                  className="btn-danger"
+                >
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Deleting...
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="w-4 h-4 mr-2" />
+                      Delete User
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      )}
+      
+      {/* Reset Password Modal */}
+      {showResetPasswordModal && selectedUser && (
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center z-50">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4"
+          >
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-semibold text-gray-900">Reset Password</h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowResetPasswordModal(false);
+                    setSelectedUser(null);
+                    setNewPassword('');
+                    setShowPassword(false);
+                  }}
+                  className="text-gray-400 hover:text-gray-500"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+              
+              <div className="mb-6">
+                <p className="text-gray-600 mb-4">
+                  Reset password for user: <strong>{selectedUser.name}</strong>
+                </p>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    New Password
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="input pr-10"
+                      placeholder="Enter new password"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-5 w-5 text-gray-400" />
+                      ) : (
+                        <Eye className="h-5 w-5 text-gray-400" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+                
+                <div className="mt-4 flex justify-between">
+                  <button
+                    type="button"
+                    onClick={() => setNewPassword(generateRandomPassword())}
+                    className="text-primary-600 hover:text-primary-800 text-sm font-medium"
+                  >
+                    Generate Random Password
+                  </button>
+                  <span className="text-xs text-gray-500">
+                    {newPassword ? `Strength: ${newPassword.length >= 12 ? 'Strong' : newPassword.length >= 8 ? 'Medium' : 'Weak'}` : ''}
+                  </span>
+                </div>
+              </div>
+              
+              <div className="flex justify-end space-x-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowResetPasswordModal(false);
+                    setSelectedUser(null);
+                    setNewPassword('');
+                    setShowPassword(false);
+                  }}
+                  className="btn-secondary"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetPassword}
+                  disabled={!newPassword || isLoading}
                   className="btn-primary"
                 >
-                  <Save className="w-4 h-4 mr-2" />
-                  Save Changes
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Resetting...
+                    </>
+                  ) : (
+                    <>
+                      <Key className="w-4 h-4 mr-2" />
+                      Reset Password
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      )}
+      
+      {/* Permissions Modal */}
+      {showPermissionsModal && selectedUser && (
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center z-50">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-white rounded-lg shadow-xl max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto"
+          >
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-semibold text-gray-900">User Permissions</h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowPermissionsModal(false);
+                    setSelectedUser(null);
+                  }}
+                  className="text-gray-400 hover:text-gray-500"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+              
+              <div className="mb-6">
+                <div className="flex items-center mb-4">
+                  <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
+                    <User className="w-5 h-5 text-gray-500" />
+                  </div>
+                  <div className="ml-3">
+                    <h3 className="text-lg font-medium text-gray-900">{selectedUser.name}</h3>
+                    <p className="text-sm text-gray-600">{selectedUser.email}</p>
+                  </div>
+                  <span className={`ml-3 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getRoleBadgeColor(selectedUser.role)}`}>
+                    {selectedUser.role}
+                  </span>
+                </div>
+                
+                <div className="bg-blue-50 p-4 rounded-md mb-6">
+                  <div className="flex">
+                    <div className="flex-shrink-0">
+                      <Shield className="h-5 w-5 text-blue-400" />
+                    </div>
+                    <div className="ml-3">
+                      <h3 className="text-sm font-medium text-blue-800">Role Information</h3>
+                      <div className="mt-2 text-sm text-blue-700">
+                        <p>{userRoles.find(role => role.name === selectedUser.role)?.description}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="space-y-6">
+                  {/* Shipment Management */}
+                  <div>
+                    <h4 className="text-sm font-medium text-gray-900 mb-3">Shipment Management</h4>
+                    <div className="bg-white p-4 rounded-lg border border-gray-200">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {['create_shipment', 'edit_shipment', 'delete_shipment', 'view_shipment'].map(permission => (
+                          <div key={permission} className="flex items-center">
+                            {hasPermission(selectedUser, permission) ? (
+                              <CheckCircle className="w-5 h-5 text-green-500 mr-2" />
+                            ) : (
+                              <X className="w-5 h-5 text-red-500 mr-2" />
+                            )}
+                            <span className="text-sm text-gray-900 capitalize">{permission.replace(/_/g, ' ')}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {/* Document Management */}
+                  <div>
+                    <h4 className="text-sm font-medium text-gray-900 mb-3">Document Management</h4>
+                    <div className="bg-white p-4 rounded-lg border border-gray-200">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {['manage_documents', 'validate_documents', 'view_documents', 'upload_documents'].map(permission => (
+                          <div key={permission} className="flex items-center">
+                            {hasPermission(selectedUser, permission) ? (
+                              <CheckCircle className="w-5 h-5 text-green-500 mr-2" />
+                            ) : (
+                              <X className="w-5 h-5 text-red-500 mr-2" />
+                            )}
+                            <span className="text-sm text-gray-900 capitalize">{permission.replace(/_/g, ' ')}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {/* Exception & Customs Management */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <h4 className="text-sm font-medium text-gray-900 mb-3">Exception Management</h4>
+                      <div className="bg-white p-4 rounded-lg border border-gray-200">
+                        <div className="space-y-3">
+                          {['manage_exceptions', 'resolve_exceptions'].map(permission => (
+                            <div key={permission} className="flex items-center">
+                              {hasPermission(selectedUser, permission) ? (
+                                <CheckCircle className="w-5 h-5 text-green-500 mr-2" />
+                              ) : (
+                                <X className="w-5 h-5 text-red-500 mr-2" />
+                              )}
+                              <span className="text-sm text-gray-900 capitalize">{permission.replace(/_/g, ' ')}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <h4 className="text-sm font-medium text-gray-900 mb-3">Customs Management</h4>
+                      <div className="bg-white p-4 rounded-lg border border-gray-200">
+                        <div className="space-y-3">
+                          {['manage_customs', 'file_customs'].map(permission => (
+                            <div key={permission} className="flex items-center">
+                              {hasPermission(selectedUser, permission) ? (
+                                <CheckCircle className="w-5 h-5 text-green-500 mr-2" />
+                              ) : (
+                                <X className="w-5 h-5 text-red-500 mr-2" />
+                              )}
+                              <span className="text-sm text-gray-900 capitalize">{permission.replace(/_/g, ' ')}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {/* Analytics & Reporting */}
+                  <div>
+                    <h4 className="text-sm font-medium text-gray-900 mb-3">Analytics & Reporting</h4>
+                    <div className="bg-white p-4 rounded-lg border border-gray-200">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {['track_shipments', 'view_analytics', 'create_reports', 'schedule_reports', 'customize_dashboard'].map(permission => (
+                          <div key={permission} className="flex items-center">
+                            {hasPermission(selectedUser, permission) ? (
+                              <CheckCircle className="w-5 h-5 text-green-500 mr-2" />
+                            ) : (
+                              <X className="w-5 h-5 text-red-500 mr-2" />
+                            )}
+                            <span className="text-sm text-gray-900 capitalize">{permission.replace(/_/g, ' ')}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {/* Administration */}
+                  <div>
+                    <h4 className="text-sm font-medium text-gray-900 mb-3">Administration</h4>
+                    <div className="bg-white p-4 rounded-lg border border-gray-200">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {['manage_users', 'configure_system', 'view_audit_logs'].map(permission => (
+                          <div key={permission} className="flex items-center">
+                            {hasPermission(selectedUser, permission) ? (
+                              <CheckCircle className="w-5 h-5 text-green-500 mr-2" />
+                            ) : (
+                              <X className="w-5 h-5 text-red-500 mr-2" />
+                            )}
+                            <span className="text-sm text-gray-900 capitalize">{permission.replace(/_/g, ' ')}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowPermissionsModal(false);
+                    setSelectedUser(null);
+                  }}
+                  className="btn-primary"
+                >
+                  Close
                 </button>
               </div>
             </div>
