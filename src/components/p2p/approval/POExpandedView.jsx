@@ -1,14 +1,14 @@
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { MessageSquare, Paperclip, XCircle, CheckCircle } from 'lucide-react';
 import PODetails from './PODetails';
 import LineItems from './LineItems';
 import ApprovalWorkflow from './ApprovalWorkflow';
 import Comments from './Comments';
 import AttachmentList from './AttachmentList';
+import CommentBox from './CommentBox';
 
 function POExpandedView({ 
   po, 
-  isExpanded, 
   department, 
   workflow, 
   comments, 
@@ -16,23 +16,19 @@ function POExpandedView({
   onApprove, 
   onReject, 
   onAddComment, 
-  onAddAttachment, 
   isSubmitting, 
   currentUser,
   showCommentBox,
   setShowCommentBox,
-  showAttachmentModal,
   setShowAttachmentModal
 }) {
-  if (!isExpanded) return null;
-
   return (
     <motion.div
       initial={{ opacity: 0, height: 0 }}
       animate={{ opacity: 1, height: 'auto' }}
       exit={{ opacity: 0, height: 0 }}
       transition={{ duration: 0.3 }}
-      className="mt-6 pt-6 border-t border-gray-200"
+      className="p-6 bg-gray-50"
     >
       <div className="space-y-6">
         {/* PO Details */}
@@ -50,10 +46,20 @@ function POExpandedView({
           onAddComment={onAddComment}
           isSubmitting={isSubmitting}
           currentUser={currentUser}
+          setShowCommentBox={setShowCommentBox}
         />
         
         {/* Comments Section */}
         <Comments comments={comments} poId={po.id} />
+        
+        {/* Comment Box */}
+        {showCommentBox && (
+          <CommentBox 
+            onAddComment={onAddComment}
+            onShowAttachmentModal={() => setShowAttachmentModal(true)}
+            onCancel={() => setShowCommentBox(false)}
+          />
+        )}
         
         {/* Attachments */}
         {attachments && attachments.length > 0 && (

@@ -3,7 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Search, 
   Filter, 
-  ShoppingCart
+  ShoppingCart,
+  BarChart3
 } from 'lucide-react';
 import { useProcurementStore } from '../../stores/procurementStore';
 import { useAuthStore } from '../../stores/authStore';
@@ -309,6 +310,12 @@ function PurchaseOrderApproval() {
           <h1 className="text-3xl font-bold text-gray-900">Purchase Order Approval</h1>
           <p className="text-gray-600 mt-2">Review and approve purchase orders in your approval queue</p>
         </div>
+        <div className="mt-4 sm:mt-0 flex gap-3">
+          <button className="btn-secondary">
+            <BarChart3 className="w-4 h-4 mr-2" />
+            Approval Analytics
+          </button>
+        </div>
       </motion.div>
 
       {/* Search and Filters */}
@@ -430,7 +437,6 @@ function PurchaseOrderApproval() {
                   {isExpanded && (
                     <POExpandedView 
                       po={po}
-                      isExpanded={isExpanded}
                       department={department}
                       workflow={approvalWorkflows[po.id]}
                       comments={comments}
@@ -438,12 +444,10 @@ function PurchaseOrderApproval() {
                       onApprove={handleApprove}
                       onReject={handleReject}
                       onAddComment={handleAddComment}
-                      onAddAttachment={handleAddAttachment}
                       isSubmitting={isSubmitting}
                       currentUser={user}
                       showCommentBox={showCommentBox}
                       setShowCommentBox={setShowCommentBox}
-                      showAttachmentModal={showAttachmentModal}
                       setShowAttachmentModal={setShowAttachmentModal}
                     />
                   )}
