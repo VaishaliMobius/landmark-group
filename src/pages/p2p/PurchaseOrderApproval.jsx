@@ -45,6 +45,7 @@ function PurchaseOrderApproval() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showAttachmentModal, setShowAttachmentModal] = useState(false);
   const [showFilterPanel, setShowFilterPanel] = useState(false);
+  const [comments, setComments] = useState([]);
 
   // Approval workflow mock data
   const [approvalWorkflows, setApprovalWorkflows] = useState({});
@@ -120,6 +121,33 @@ function PurchaseOrderApproval() {
     });
     
     setApprovalWorkflows(workflows);
+
+    // Generate mock comments for POs
+    const initialComments = [
+      {
+        id: 'comment-1',
+        poId: 'PO-2024-001',
+        author: 'David Wilson',
+        text: 'This purchase order aligns with our IT infrastructure upgrade plan for Q2.',
+        timestamp: new Date(Date.now() - 172800000).toISOString()
+      },
+      {
+        id: 'comment-2',
+        poId: 'PO-2024-002',
+        author: 'Taylor Kim',
+        text: 'Please verify that these items are within the approved budget for the department.',
+        timestamp: new Date(Date.now() - 86400000).toISOString()
+      },
+      {
+        id: 'comment-3',
+        poId: 'PO-2024-001',
+        author: 'Sarah Johnson',
+        text: 'Approved as this is a critical purchase for our operations.',
+        timestamp: new Date(Date.now() - 43200000).toISOString()
+      }
+    ];
+    
+    setComments(initialComments);
   }, [purchaseOrders]);
 
   // Filter POs based on search and filters
@@ -149,6 +177,22 @@ function PurchaseOrderApproval() {
     
     return matchesSearch && matchesStatus && matchesPriority && matchesDate;
   });
+
+  const handleAddComment = () => {
+    if (!comment.trim() || !selectedPO) return;
+    
+    const newComment = {
+      id: `comment-${Date.now()}`,
+      poId: selectedPO.id,
+      author: user.name,
+      text: comment,
+      timestamp: new Date().toISOString()
+    };
+    
+    setComments(prev => [...prev, newComment]);
+    setComment('');
+    setShowCommentBox(false);
+  };
 
   const handleApprove = () => {
     if (!selectedPO) return;
@@ -190,9 +234,12 @@ function PurchaseOrderApproval() {
         });
       }
       
+      // Add approval comment if provided
+      if (comment.trim()) {
+        handleAddComment();
+      }
+      
       setIsSubmitting(false);
-      setComment('');
-      setShowCommentBox(false);
       
       // If this was the final approval, close the detail view
       if (currentLevel >= workflow.levels.length) {
@@ -238,9 +285,12 @@ function PurchaseOrderApproval() {
         rejectedAt: new Date().toISOString()
       });
       
+      // Add rejection comment if provided
+      if (comment.trim()) {
+        handleAddComment();
+      }
+      
       setIsSubmitting(false);
-      setComment('');
-      setShowCommentBox(false);
       setShowDetailView(false);
       setSelectedPO(null);
     }, 1500);
@@ -438,6 +488,29 @@ function PurchaseOrderApproval() {
                   )}
                 </div>
               </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  const renderComments = (poId) => {
+    const poComments = comments.filter(c => c.poId === poId);
+    
+    if (poComments.length === 0) return null;
+    
+    return (
+      <div className="mt-6">
+        <h3 className="text-lg font-medium text-gray-900 mb-4">Comments</h3>
+        <div className="space-y-4">
+          {poComments.map(comment => (
+            <div key={comment.id} className="bg-gray-50 p-4 rounded-lg">
+              <div className="flex justify-between">
+                <span className="font-medium text-gray-900">{comment.author}</span>
+                <span className="text-sm text-gray-500">{new Date(comment.timestamp).toLocaleString()}</span>
+              </div>
+              <p className="mt-2 text-gray-700">{comment.text}</p>
             </div>
           ))}
         </div>
@@ -716,7 +789,9 @@ function PurchaseOrderApproval() {
               <div>
                 <div className="flex items-center">
                   <h2 className="text-2xl font-bold text-gray-900">{selectedPO.id}</h2>
-                  {getStatusBadge(selectedPO.status)}
+                  <div className="ml-3">
+                    {getStatusBadge(selectedPO.status)}
+                  </div>
                 </div>
                 <p className="text-gray-600 mt-1">
                   Created on {new Date(selectedPO.createdAt).toLocaleDateString()} by Mariah Scott
@@ -848,6 +923,9 @@ function PurchaseOrderApproval() {
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
             {renderApprovalWorkflow(selectedPO.id)}
             
+            {/* Comments Section */}
+            {renderComments(selectedPO.id)}
+            
             {/* Comment Box */}
             {showCommentBox && (
               <div className="mt-6 bg-gray-50 p-4 rounded-lg">
@@ -872,6 +950,14 @@ function PurchaseOrderApproval() {
                   >
                     <Paperclip className="w-4 h-4 mr-2" />
                     Attach Files
+                  </button>
+                  <button
+                    onClick={handleAddComment}
+                    disabled={!comment.trim()}
+                    className="btn-primary text-sm"
+                  >
+                    <MessageSquare className="w-4 h-4 mr-2" />
+                    Add Comment
                   </button>
                 </div>
               </div>
