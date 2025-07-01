@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { getStatusBadge, getPriorityBadge } from '../../../utils/statusHelpers';
 

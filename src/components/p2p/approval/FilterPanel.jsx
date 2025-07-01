@@ -1,21 +1,7 @@
 import { motion } from 'framer-motion';
-import { useState } from 'react';
 
 function FilterPanel({ isVisible, onApplyFilters }) {
-  const [department, setDepartment] = useState('');
-  const [minAmount, setMinAmount] = useState('');
-  const [maxAmount, setMaxAmount] = useState('');
-  const [creator, setCreator] = useState('');
-
   if (!isVisible) return null;
-  
-  const handleApply = () => {
-    onApplyFilters({
-      department,
-      amountRange: { min: minAmount, max: maxAmount },
-      creator
-    });
-  };
   
   return (
     <motion.div
@@ -29,11 +15,7 @@ function FilterPanel({ isVisible, onApplyFilters }) {
           <label className="block text-sm font-medium text-gray-700 mb-1">
             Department
           </label>
-          <select 
-            className="input"
-            value={department}
-            onChange={(e) => setDepartment(e.target.value)}
-          >
+          <select className="input">
             <option value="">All Departments</option>
             <option value="IT">IT</option>
             <option value="Marketing">Marketing</option>
@@ -48,20 +30,8 @@ function FilterPanel({ isVisible, onApplyFilters }) {
             Amount Range
           </label>
           <div className="flex space-x-2">
-            <input 
-              type="number" 
-              placeholder="Min" 
-              className="input w-1/2"
-              value={minAmount}
-              onChange={(e) => setMinAmount(e.target.value)}
-            />
-            <input 
-              type="number" 
-              placeholder="Max" 
-              className="input w-1/2"
-              value={maxAmount}
-              onChange={(e) => setMaxAmount(e.target.value)}
-            />
+            <input type="number" placeholder="Min" className="input w-1/2" />
+            <input type="number" placeholder="Max" className="input w-1/2" />
           </div>
         </div>
         
@@ -69,19 +39,13 @@ function FilterPanel({ isVisible, onApplyFilters }) {
           <label className="block text-sm font-medium text-gray-700 mb-1">
             Created By
           </label>
-          <input 
-            type="text" 
-            placeholder="Search by creator" 
-            className="input"
-            value={creator}
-            onChange={(e) => setCreator(e.target.value)}
-          />
+          <input type="text" placeholder="Search by creator" className="input" />
         </div>
       </div>
       
       <div className="flex justify-end mt-4">
         <button 
-          onClick={handleApply}
+          onClick={onApplyFilters}
           className="btn-primary text-sm"
         >
           Apply Filters

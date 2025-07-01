@@ -1,30 +1,8 @@
 import { motion } from 'framer-motion';
 import { Paperclip, X } from 'lucide-react';
-import { useState } from 'react';
 
 function AttachmentModal({ isOpen, onClose, onAttach }) {
-  const [isDragging, setIsDragging] = useState(false);
-  
   if (!isOpen) return null;
-
-  const handleDragOver = (e) => {
-    e.preventDefault();
-    setIsDragging(true);
-  };
-
-  const handleDragLeave = () => {
-    setIsDragging(false);
-  };
-
-  const handleDrop = (e) => {
-    e.preventDefault();
-    setIsDragging(false);
-    
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      const event = { target: { files: e.dataTransfer.files } };
-      onAttach(event);
-    }
-  };
 
   return (
     <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50">
@@ -39,18 +17,12 @@ function AttachmentModal({ isOpen, onClose, onAttach }) {
             <button
               onClick={onClose}
               className="text-gray-400 hover:text-gray-600"
-              aria-label="Close"
             >
               <X className="w-6 h-6" />
             </button>
           </div>
           
-          <div 
-            className={`border-2 border-dashed ${isDragging ? 'border-primary-500 bg-primary-50' : 'border-gray-300'} rounded-lg p-6 text-center`}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-          >
+          <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
             <Paperclip className="mx-auto h-12 w-12 text-gray-400" />
             <div className="mt-4">
               <label htmlFor="file-upload" className="cursor-pointer">

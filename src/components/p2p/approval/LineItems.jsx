@@ -1,12 +1,4 @@
 function LineItems({ items, total }) {
-  if (!items || items.length === 0) {
-    return (
-      <div className="text-center py-4">
-        <p className="text-gray-500">No line items available</p>
-      </div>
-    );
-  }
-
   return (
     <div>
       <h3 className="text-lg font-medium text-gray-900 mb-4">Line Items</h3>
@@ -29,7 +21,7 @@ function LineItems({ items, total }) {
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
-            {items.map((item, index) => (
+            {items && items.map((item, index) => (
               <tr key={index}>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                   {item.name}

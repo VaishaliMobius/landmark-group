@@ -19,22 +19,15 @@ function AttachmentList({ attachments, onRemove }) {
               </div>
             </div>
             <div className="flex space-x-2">
-              <button 
-                className="text-gray-400 hover:text-gray-600"
-                aria-label="View attachment"
-              >
+              <button className="text-gray-400 hover:text-gray-600">
                 <Eye className="w-4 h-4" />
               </button>
-              <button 
-                className="text-gray-400 hover:text-gray-600"
-                aria-label="Download attachment"
-              >
+              <button className="text-gray-400 hover:text-gray-600">
                 <Download className="w-4 h-4" />
               </button>
               <button 
                 onClick={() => onRemove(attachment.id)}
                 className="text-gray-400 hover:text-red-600"
-                aria-label="Remove attachment"
               >
                 <X className="w-4 h-4" />
               </button>

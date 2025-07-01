@@ -1,7 +1,25 @@
-import { CheckCircle, XCircle, Clock, MessageSquare } from 'lucide-react';
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { 
+  CheckCircle, 
+  XCircle, 
+  Clock, 
+  MessageSquare,
+  Paperclip
+} from 'lucide-react';
 
-function ApprovalWorkflow({ workflow, poId, onApprove, onReject, onAddComment, isSubmitting, currentUser, setShowCommentBox }) {
+function ApprovalWorkflow({ workflow, poId, onApprove, onReject, onAddComment, isSubmitting, currentUser }) {
+  const [showCommentBox, setShowCommentBox] = useState(false);
+  const [comment, setComment] = useState('');
+
   if (!workflow) return null;
+  
+  const handleAddComment = () => {
+    if (!comment.trim()) return;
+    onAddComment(comment);
+    setComment('');
+    setShowCommentBox(false);
+  };
 
   return (
     <div className="mt-6">
@@ -115,6 +133,42 @@ function ApprovalWorkflow({ workflow, poId, onApprove, onReject, onAddComment, i
           </div>
         ))}
       </div>
+
+      {/* Comment Box */}
+      {showCommentBox && (
+        <div className="mt-6 bg-white p-4 rounded-lg border border-gray-200">
+          <h4 className="text-sm font-medium text-gray-700 mb-2">Add Comment</h4>
+          <textarea
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            rows="3"
+            className="input w-full"
+            placeholder="Enter your comments here..."
+          ></textarea>
+          <div className="mt-3 flex justify-end space-x-3">
+            <button
+              onClick={() => setShowCommentBox(false)}
+              className="btn-secondary text-sm"
+            >
+              Cancel
+            </button>
+            <button
+              className="btn-secondary text-sm"
+            >
+              <Paperclip className="w-4 h-4 mr-2" />
+              Attach Files
+            </button>
+            <button
+              onClick={handleAddComment}
+              disabled={!comment.trim()}
+              className="btn-primary text-sm"
+            >
+              <MessageSquare className="w-4 h-4 mr-2" />
+              Add Comment
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
