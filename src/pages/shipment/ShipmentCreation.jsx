@@ -93,10 +93,20 @@ function ShipmentCreation() {
   const calculateItemTotal = (index) => {
     const quantity = parseFloat(items[index].quantity) || 0;
     const unitValue = parseFloat(items[index].unitValue) || 0;
-    const totalValue = quantity * unitValue;
+    return quantity * unitValue;
+  };
+  
+  // Handle item value changes
+  const handleItemValueChange = (index, field, value) => {
+    const currentItems = [...items];
+    currentItems[index][field] = value;
     
-    setValue(`items.${index}.totalValue`, totalValue);
-    return totalValue;
+    // Calculate total value
+    const quantity = parseFloat(currentItems[index].quantity) || 0;
+    const unitValue = parseFloat(currentItems[index].unitValue) || 0;
+    currentItems[index].totalValue = quantity * unitValue;
+    
+    setValue('items', currentItems);
   };
   
   // Add new item
@@ -804,7 +814,7 @@ function ShipmentCreation() {
                               required: 'Quantity is required',
                               min: { value: 1, message: 'Quantity must be at least 1' },
                               valueAsNumber: true,
-                              onChange: () => calculateItemTotal(index)
+                              onChange: (e) => handleItemValueChange(index, 'quantity', e.target.value)
                             })}
                             className={`input rounded-r-none ${errors.items?.[index]?.quantity ? 'border-red-300' : ''}`}
                             placeholder="0"
@@ -840,7 +850,7 @@ function ShipmentCreation() {
                               required: 'Unit value is required',
                               min: { value: 0, message: 'Unit value must be at least 0' },
                               valueAsNumber: true,
-                              onChange: () => calculateItemTotal(index)
+                              onChange: (e) => handleItemValueChange(index, 'unitValue', e.target.value)
                             })}
                             className={`input pl-7 ${errors.items?.[index]?.unitValue ? 'border-red-300' : ''}`}
                             placeholder="0.00"
@@ -863,7 +873,7 @@ function ShipmentCreation() {
                             type="number"
                             step="0.01"
                             readOnly
-                            value={calculateItemTotal(index)}
+                            value={item.totalValue || 0}
                             className="input pl-7 bg-gray-50"
                             placeholder="0.00"
                           />
