@@ -24,7 +24,8 @@ import {
   Briefcase,
   Flag,
   X,
-  Plus
+  Plus,
+  FileSpreadsheet
 } from 'lucide-react';
 import { useProcurementStore } from '../../stores/procurementStore';
 import { useAuthStore } from '../../stores/authStore';
@@ -319,22 +320,19 @@ function PurchaseOrderApproval() {
       case 'high':
         return (
           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-            <Flag className="w-3 h-3 mr-1" />
-            High
+            high priority
           </span>
         );
       case 'medium':
         return (
           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-            <Flag className="w-3 h-3 mr-1" />
-            Medium
+            medium priority
           </span>
         );
       case 'low':
         return (
           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-            <Flag className="w-3 h-3 mr-1" />
-            Low
+            low priority
           </span>
         );
       default:
@@ -347,21 +345,18 @@ function PurchaseOrderApproval() {
       case 'approved':
         return (
           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-            <CheckCircle className="w-3 h-3 mr-1" />
             Approved
           </span>
         );
       case 'pending':
         return (
           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-            <Clock className="w-3 h-3 mr-1" />
             Awaiting Approval
           </span>
         );
       case 'rejected':
         return (
           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-            <XCircle className="w-3 h-3 mr-1" />
             Rejected
           </span>
         );
@@ -378,115 +373,36 @@ function PurchaseOrderApproval() {
       <div className="mt-6">
         <h3 className="text-lg font-medium text-gray-900 mb-4">Approval Workflow</h3>
         <div className="relative">
-          {workflow.levels.map((level, index) => (
-            <div key={level.level} className="mb-8 relative">
-              <div className="flex">
-                <div className="flex-shrink-0">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                    level.status === 'approved' ? 'bg-green-100' :
-                    level.status === 'rejected' ? 'bg-red-100' :
-                    workflow.currentLevel === level.level ? 'bg-blue-100' : 'bg-gray-100'
-                  }`}>
-                    {level.status === 'approved' ? (
-                      <CheckCircle className="w-5 h-5 text-green-600" />
-                    ) : level.status === 'rejected' ? (
-                      <XCircle className="w-5 h-5 text-red-600" />
-                    ) : workflow.currentLevel === level.level ? (
-                      <Clock className="w-5 h-5 text-blue-600" />
-                    ) : (
-                      <Clock className="w-5 h-5 text-gray-400" />
-                    )}
-                  </div>
-                  
-                  {/* Vertical line connecting steps */}
-                  {index < workflow.levels.length - 1 && (
-                    <div className={`absolute left-5 top-10 w-0.5 h-16 ${
-                      level.status === 'approved' ? 'bg-green-500' : 'bg-gray-200'
-                    }`}></div>
+          <div className="flex items-center">
+            {workflow.levels.map((level, index) => (
+              <div key={level.level} className="flex items-center">
+                <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
+                  level.status === 'approved' ? 'bg-green-100' :
+                  level.status === 'rejected' ? 'bg-red-100' :
+                  workflow.currentLevel === level.level ? 'bg-blue-100' : 'bg-gray-100'
+                }`}>
+                  {level.status === 'approved' ? (
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                  ) : level.status === 'rejected' ? (
+                    <XCircle className="w-5 h-5 text-red-600" />
+                  ) : workflow.currentLevel === level.level ? (
+                    <Clock className="w-5 h-5 text-blue-600" />
+                  ) : (
+                    <Clock className="w-5 h-5 text-gray-400" />
                   )}
                 </div>
                 
-                <div className="ml-4 flex-1">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between">
-                    <div>
-                      <h4 className="text-base font-medium text-gray-900">Level {level.level}</h4>
-                      <p className="text-sm text-gray-600">{level.approver} ({level.role})</p>
-                    </div>
-                    
-                    <div className="flex items-center mt-2 sm:mt-0">
-                      {level.status === 'approved' ? (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                          <CheckCircle className="w-3 h-3 mr-1" />
-                          Approved
-                        </span>
-                      ) : level.status === 'rejected' ? (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                          <XCircle className="w-3 h-3 mr-1" />
-                          Rejected
-                        </span>
-                      ) : workflow.currentLevel === level.level ? (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                          <Clock className="w-3 h-3 mr-1" />
-                          Pending
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                          <Clock className="w-3 h-3 mr-1" />
-                          Waiting
-                        </span>
-                      )}
-                      
-                      {level.date && (
-                        <span className="ml-2 text-xs text-gray-500">{new Date(level.date).toLocaleDateString()}</span>
-                      )}
-                    </div>
-                  </div>
-                  
-                  {level.status === 'approved' && level.date && (
-                    <div className="mt-2 text-sm text-gray-600">
-                      <p>Approved on {new Date(level.date).toLocaleString()}</p>
-                    </div>
-                  )}
-                  
-                  {level.status === 'rejected' && level.date && (
-                    <div className="mt-2 text-sm text-gray-600">
-                      <p>Rejected on {new Date(level.date).toLocaleString()}</p>
-                    </div>
-                  )}
-                  
-                  {workflow.currentLevel === level.level && user && user.name === level.approver && (
-                    <div className="mt-3 flex space-x-3">
-                      <button
-                        onClick={() => {
-                          setShowCommentBox(true);
-                        }}
-                        className="inline-flex items-center px-3 py-1.5 border border-gray-300 text-xs font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
-                      >
-                        <MessageSquare className="w-3 h-3 mr-1" />
-                        Add Comment
-                      </button>
-                      <button
-                        onClick={handleReject}
-                        disabled={isSubmitting}
-                        className="inline-flex items-center px-3 py-1.5 border border-red-300 text-xs font-medium rounded-md text-red-700 bg-white hover:bg-red-50"
-                      >
-                        <XCircle className="w-3 h-3 mr-1" />
-                        Reject
-                      </button>
-                      <button
-                        onClick={handleApprove}
-                        disabled={isSubmitting}
-                        className="inline-flex items-center px-3 py-1.5 border border-green-300 text-xs font-medium rounded-md text-green-700 bg-white hover:bg-green-50"
-                      >
-                        <CheckCircle className="w-3 h-3 mr-1" />
-                        Approve
-                      </button>
-                    </div>
-                  )}
+                <div className="mx-2 text-sm">
+                  <div className="font-medium">Level {level.level}</div>
+                  <div className="text-gray-500">{level.approver}</div>
                 </div>
+                
+                {index < workflow.levels.length - 1 && (
+                  <div className={`w-16 h-0.5 ${level.status === 'approved' ? 'bg-green-500' : 'bg-gray-200'}`}></div>
+                )}
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     );
@@ -524,7 +440,7 @@ function PurchaseOrderApproval() {
         className="flex flex-col sm:flex-row sm:items-center sm:justify-between"
       >
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Purchase Order Approval</h1>
+          <h1 className="text-3xl font-bold text-gray-900">Purchase Orders</h1>
           <p className="text-gray-600 mt-2">Review and approve purchase orders in your approval queue</p>
         </div>
         <div className="mt-4 sm:mt-0 flex gap-3">
@@ -540,7 +456,7 @@ function PurchaseOrderApproval() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="card"
+        className="bg-white rounded-lg shadow-sm p-4"
       >
         <div className="space-y-4">
           {/* Search Bar */}
@@ -664,188 +580,167 @@ function PurchaseOrderApproval() {
       </motion.div>
 
       {/* Purchase Orders List */}
-      <div className="space-y-4">
-        {filteredPOs.length > 0 ? (
-          filteredPOs.map((po) => {
-            // Determine department based on requisition or mock data
-            const department = po.department || 'IT';
-            // Determine creator
-            const creator = po.createdBy || 'Mariah Scott';
-            const isExpanded = expandedPO && expandedPO.id === po.id;
-            
-            return (
-              <motion.div
-                key={po.id}
-                layout
-                className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden"
-              >
-                {/* PO Header - Always visible */}
-                <div 
-                  className={`p-4 cursor-pointer hover:bg-gray-50 transition-colors ${isExpanded ? 'border-b border-gray-200' : ''}`}
-                  onClick={() => setExpandedPO(isExpanded ? null : po)}
+      <div className="bg-white rounded-lg shadow-sm overflow-hidden">
+        {/* Table Header */}
+        <div className="bg-gray-50 px-6 py-3 border-b border-gray-200">
+          <div className="grid grid-cols-12 gap-4">
+            <div className="col-span-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              PO Number
+            </div>
+            <div className="col-span-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Vendor
+            </div>
+            <div className="col-span-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Amount
+            </div>
+            <div className="col-span-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Status
+            </div>
+          </div>
+        </div>
+
+        {/* PO List */}
+        <div>
+          {filteredPOs.length > 0 ? (
+            filteredPOs.map((po) => {
+              // Determine department based on requisition or mock data
+              const department = po.department || 'IT';
+              // Determine creator
+              const creator = po.createdBy || 'Mariah Scott';
+              const isExpanded = expandedPO && expandedPO.id === po.id;
+              
+              return (
+                <motion.div
+                  key={po.id}
+                  layout
+                  className={`border-b border-gray-200 ${isExpanded ? 'bg-gray-50' : 'hover:bg-gray-50'}`}
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center">
-                        <h3 className="text-lg font-semibold text-gray-900">{po.id}</h3>
-                        <div className="ml-3">
-                          {getStatusBadge(po.status)}
-                        </div>
-                        <div className="ml-3">
-                          {getPriorityBadge(po.total)}
+                  {/* PO Row - Always visible */}
+                  <div 
+                    className="px-6 py-4 cursor-pointer"
+                    onClick={() => setExpandedPO(isExpanded ? null : po)}
+                  >
+                    <div className="grid grid-cols-12 gap-4 items-center">
+                      <div className="col-span-3">
+                        <div className="font-medium text-gray-900">{po.id}</div>
+                      </div>
+                      <div className="col-span-3">
+                        <div className="text-gray-900">{po.vendor}</div>
+                      </div>
+                      <div className="col-span-3">
+                        <div className="text-gray-900">${po.total.toLocaleString()}</div>
+                      </div>
+                      <div className="col-span-3 flex justify-between items-center">
+                        <div>{getStatusBadge(po.status)}</div>
+                        <div>
+                          {isExpanded ? (
+                            <ChevronUp className="w-5 h-5 text-gray-400" />
+                          ) : (
+                            <ChevronDown className="w-5 h-5 text-gray-400" />
+                          )}
                         </div>
                       </div>
-                      
-                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-2">
-                        <div className="text-sm text-gray-600">
-                          <span className="font-medium">Vendor:</span> {po.vendor}
-                        </div>
-                        <div className="text-sm text-gray-600">
-                          <span className="font-medium">Department:</span> {department}
-                        </div>
-                        <div className="text-sm text-gray-600">
-                          <span className="font-medium">Created:</span> {new Date(po.createdAt).toLocaleDateString()} by {creator}
-                        </div>
-                        <div className="text-sm text-gray-600">
-                          <span className="font-medium">Amount:</span> ${po.total.toLocaleString()}
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-center ml-4">
-                      {isExpanded ? (
-                        <ChevronUp className="w-5 h-5 text-gray-400" />
-                      ) : (
-                        <ChevronDown className="w-5 h-5 text-gray-400" />
-                      )}
                     </div>
                   </div>
-                </div>
-                
-                {/* Expanded Content */}
-                <AnimatePresence>
-                  {isExpanded && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.3 }}
-                      className="p-6 bg-gray-50"
-                    >
-                      <div className="space-y-6">
-                        {/* PO Details */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                          <div>
-                            <h3 className="text-lg font-medium text-gray-900 mb-4">Vendor Information</h3>
-                            <div className="space-y-3">
-                              <div className="flex items-start">
-                                <Building className="w-5 h-5 text-gray-400 mt-0.5 mr-3" />
-                                <div>
-                                  <p className="font-medium text-gray-900">{po.vendor}</p>
-                                  <p className="text-sm text-gray-600">Vendor ID: {po.vendorId || 'VEN-001'}</p>
-                                </div>
-                              </div>
-                              <div className="flex items-start">
-                                <User className="w-5 h-5 text-gray-400 mt-0.5 mr-3" />
-                                <div>
-                                  <p className="font-medium text-gray-900">Contact Person</p>
-                                  <p className="text-sm text-gray-600">John Smith, Account Manager</p>
-                                </div>
-                              </div>
-                              <div className="flex items-start">
-                                <DollarSign className="w-5 h-5 text-gray-400 mt-0.5 mr-3" />
-                                <div>
-                                  <p className="font-medium text-gray-900">Payment Terms</p>
-                                  <p className="text-sm text-gray-600">{po.paymentTerms || 'Net 30'}</p>
-                                </div>
+                  
+                  {/* Expanded Content */}
+                  <AnimatePresence>
+                    {isExpanded && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.3, ease: "easeInOut" }}
+                      >
+                        <div className="px-6 py-4 border-t border-gray-200">
+                          <div className="flex justify-between items-center mb-4">
+                            <h2 className="text-xl font-bold text-gray-900">{po.id}</h2>
+                            <div>{getStatusBadge(po.status)}</div>
+                          </div>
+                          
+                          <div className="text-sm text-gray-600 mb-4">
+                            Created on {new Date(po.createdAt).toLocaleDateString()} by {creator}
+                          </div>
+                          
+                          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                            <div>
+                              <div className="text-sm font-medium text-gray-500">Vendor</div>
+                              <div className="font-medium text-gray-900">{po.vendor}</div>
+                            </div>
+                            <div>
+                              <div className="text-sm font-medium text-gray-500">Department</div>
+                              <div className="font-medium text-gray-900">{department}</div>
+                            </div>
+                            <div>
+                              <div className="text-sm font-medium text-gray-500">Total Amount</div>
+                              <div className="font-medium text-gray-900">${po.total.toLocaleString()}</div>
+                            </div>
+                            <div>
+                              <div className="text-sm font-medium text-gray-500">Priority</div>
+                              <div>
+                                {getPriorityBadge(po.total)}
                               </div>
                             </div>
                           </div>
                           
-                          <div>
-                            <h3 className="text-lg font-medium text-gray-900 mb-4">Order Information</h3>
-                            <div className="space-y-3">
-                              <div className="flex items-start">
-                                <Briefcase className="w-5 h-5 text-gray-400 mt-0.5 mr-3" />
-                                <div>
-                                  <p className="font-medium text-gray-900">Department</p>
-                                  <p className="text-sm text-gray-600">{department}</p>
-                                </div>
-                              </div>
-                              <div className="flex items-start">
-                                <Calendar className="w-5 h-5 text-gray-400 mt-0.5 mr-3" />
-                                <div>
-                                  <p className="font-medium text-gray-900">Delivery Date</p>
-                                  <p className="text-sm text-gray-600">{po.deliveryDate || 'Not specified'}</p>
-                                </div>
-                              </div>
-                              <div className="flex items-start">
-                                <DollarSign className="w-5 h-5 text-gray-400 mt-0.5 mr-3" />
-                                <div>
-                                  <p className="font-medium text-gray-900">Total Amount</p>
-                                  <p className="text-sm text-gray-600">${po.total.toLocaleString()}</p>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        
-                        {/* Line Items */}
-                        <div>
-                          <h3 className="text-lg font-medium text-gray-900 mb-4">Line Items</h3>
-                          <div className="overflow-x-auto">
-                            <table className="min-w-full divide-y divide-gray-200">
-                              <thead className="bg-gray-50">
-                                <tr>
-                                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Item Description
-                                  </th>
-                                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Quantity
-                                  </th>
-                                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Unit Price
-                                  </th>
-                                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Total
-                                  </th>
-                                </tr>
-                              </thead>
-                              <tbody className="bg-white divide-y divide-gray-200">
-                                {po.items && po.items.map((item, index) => (
-                                  <tr key={index}>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                      {item.name}
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {item.quantity}
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      ${item.unitPrice.toFixed(2)}
+                          {/* Line Items */}
+                          <div className="mb-6">
+                            <h3 className="text-lg font-medium text-gray-900 mb-4">Line Items</h3>
+                            <div className="overflow-x-auto">
+                              <table className="min-w-full divide-y divide-gray-200">
+                                <thead className="bg-gray-50">
+                                  <tr>
+                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                      Item Description
+                                    </th>
+                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                      Quantity
+                                    </th>
+                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                      Unit Price
+                                    </th>
+                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                      Total
+                                    </th>
+                                  </tr>
+                                </thead>
+                                <tbody className="bg-white divide-y divide-gray-200">
+                                  {po.items && po.items.map((item, index) => (
+                                    <tr key={index}>
+                                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                        {item.name}
+                                      </td>
+                                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {item.quantity}
+                                      </td>
+                                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        ${item.unitPrice.toFixed(2)}
+                                      </td>
+                                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                        ${item.total.toFixed(2)}
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                                <tfoot className="bg-gray-50">
+                                  <tr>
+                                    <td colSpan="3" className="px-6 py-4 text-sm font-medium text-gray-900 text-right">
+                                      Total:
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                      ${item.total.toFixed(2)}
+                                      ${po.total.toFixed(2)}
                                     </td>
                                   </tr>
-                                ))}
-                              </tbody>
-                              <tfoot className="bg-gray-50">
-                                <tr>
-                                  <td colSpan="3" className="px-6 py-4 text-sm font-medium text-gray-900 text-right">
-                                    Total:
-                                  </td>
-                                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                    ${po.total.toFixed(2)}
-                                  </td>
-                                </tr>
-                              </tfoot>
-                            </table>
+                                </tfoot>
+                              </table>
+                            </div>
                           </div>
-                        </div>
-                        
-                        {/* Approval Workflow */}
-                        <div>
-                          {renderApprovalWorkflow(po.id)}
+                          
+                          {/* Approval Workflow */}
+                          <div className="mb-6">
+                            <h3 className="text-lg font-medium text-gray-900 mb-4">Approval Workflow</h3>
+                            {renderApprovalWorkflow(po.id)}
+                          </div>
                           
                           {/* Comments Section */}
                           {renderComments(po.id)}
@@ -922,74 +817,81 @@ function PurchaseOrderApproval() {
                               </div>
                             </div>
                           )}
+                          
+                          {/* Action Buttons */}
+                          <div className="mt-6 pt-4 border-t border-gray-200 flex justify-end space-x-3">
+                            {po.status === 'pending' && (
+                              <>
+                                <button
+                                  onClick={() => setShowCommentBox(true)}
+                                  className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+                                >
+                                  <MessageSquare className="w-4 h-4 mr-2" />
+                                  ADD COMMENT
+                                </button>
+                                <button
+                                  onClick={() => setShowAttachmentModal(true)}
+                                  className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+                                >
+                                  <Paperclip className="w-4 h-4 mr-2" />
+                                  ATTACHMENTS
+                                </button>
+                                <button
+                                  onClick={handleReject}
+                                  disabled={isSubmitting}
+                                  className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700"
+                                >
+                                  {isSubmitting ? (
+                                    <div className="flex items-center">
+                                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                                      Processing...
+                                    </div>
+                                  ) : (
+                                    <>
+                                      <XCircle className="w-4 h-4 mr-2" />
+                                      REJECT
+                                    </>
+                                  )}
+                                </button>
+                                <button
+                                  onClick={handleApprove}
+                                  disabled={isSubmitting}
+                                  className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700"
+                                >
+                                  {isSubmitting ? (
+                                    <div className="flex items-center">
+                                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                                      Processing...
+                                    </div>
+                                  ) : (
+                                    <>
+                                      <CheckCircle className="w-4 h-4 mr-2" />
+                                      APPROVE
+                                    </>
+                                  )}
+                                </button>
+                              </>
+                            )}
+                          </div>
                         </div>
-                        
-                        {/* Action Buttons */}
-                        <div className="pt-4 border-t border-gray-200 flex justify-end space-x-3">
-                          {po.status === 'pending' && (
-                            <>
-                              <button
-                                onClick={() => setShowCommentBox(true)}
-                                className="btn-secondary"
-                              >
-                                <MessageSquare className="w-4 h-4 mr-2" />
-                                Add Comment
-                              </button>
-                              <button
-                                onClick={handleReject}
-                                disabled={isSubmitting}
-                                className="btn-danger"
-                              >
-                                {isSubmitting ? (
-                                  <div className="flex items-center">
-                                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                                    Processing...
-                                  </div>
-                                ) : (
-                                  <>
-                                    <XCircle className="w-4 h-4 mr-2" />
-                                    Reject
-                                  </>
-                                )}
-                              </button>
-                              <button
-                                onClick={handleApprove}
-                                disabled={isSubmitting}
-                                className="btn-success"
-                              >
-                                {isSubmitting ? (
-                                  <div className="flex items-center">
-                                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                                    Processing...
-                                  </div>
-                                ) : (
-                                  <>
-                                    <CheckCircle className="w-4 h-4 mr-2" />
-                                    Approve
-                                  </>
-                                )}
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            );
-          })
-        ) : (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
-            <ShoppingCart className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No purchase orders found</h3>
-            <p className="text-gray-600">
-              {searchTerm || statusFilter !== 'all' || priorityFilter !== 'all' || dateFilter !== 'all'
-                ? 'Try adjusting your search criteria or filters to find what you\'re looking for.'
-                : 'There are no purchase orders requiring your attention at this time.'}
-            </p>
-          </div>
-        )}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
+              );
+            })
+          ) : (
+            <div className="p-12 text-center">
+              <ShoppingCart className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 mb-2">No purchase orders found</h3>
+              <p className="text-gray-600">
+                {searchTerm || statusFilter !== 'all' || priorityFilter !== 'all' || dateFilter !== 'all'
+                  ? 'Try adjusting your search criteria or filters to find what you\'re looking for.'
+                  : 'There are no purchase orders requiring your attention at this time.'}
+              </p>
+            </div>
+          )}
+        </div>
       </div>
       
       {/* Attachment Modal */}
