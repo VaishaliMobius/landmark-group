@@ -25,6 +25,7 @@ import VendorOnboardingDashboard from './pages/vendor/VendorOnboardingDashboard'
 import ThreeWayMatching from './pages/p2p/ThreeWayMatching';
 import PaymentProcessing from './pages/p2p/PaymentProcessing';
 import GoodsReceipt from './pages/p2p/GoodsReceipt';
+import PurchaseOrderApproval from './pages/p2p/PurchaseOrderApproval';
 
 // Analytics Screens
 import ExecutiveDashboard from './pages/analytics/ExecutiveDashboard';
@@ -76,6 +77,7 @@ function App() {
           <Route path="three-way-matching" element={<ThreeWayMatching />} />
           <Route path="payment-processing" element={<PaymentProcessing />} />
           <Route path="goods-receipt" element={<GoodsReceipt />} />
+          <Route path="purchase-order-approval" element={<PurchaseOrderApproval />} />
           
           {/* Analytics Routes */}
           <Route path="executive-dashboard" element={<ExecutiveDashboard />} />
