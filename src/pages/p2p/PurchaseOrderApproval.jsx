@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   CheckCircle, 
   XCircle, 
@@ -37,8 +37,7 @@ function PurchaseOrderApproval() {
   const [statusFilter, setStatusFilter] = useState('pending');
   const [priorityFilter, setPriorityFilter] = useState('all');
   const [dateFilter, setDateFilter] = useState('all');
-  const [selectedPO, setSelectedPO] = useState(null);
-  const [showDetailView, setShowDetailView] = useState(false);
+  const [expandedPO, setExpandedPO] = useState(null);
   const [comment, setComment] = useState('');
   const [showCommentBox, setShowCommentBox] = useState(false);
   const [attachments, setAttachments] = useState([]);
@@ -179,11 +178,11 @@ function PurchaseOrderApproval() {
   });
 
   const handleAddComment = () => {
-    if (!comment.trim() || !selectedPO) return;
+    if (!comment.trim() || !expandedPO) return;
     
     const newComment = {
       id: `comment-${Date.now()}`,
-      poId: selectedPO.id,
+      poId: expandedPO.id,
       author: user.name,
       text: comment,
       timestamp: new Date().toISOString()
@@ -195,18 +194,18 @@ function PurchaseOrderApproval() {
   };
 
   const handleApprove = () => {
-    if (!selectedPO) return;
+    if (!expandedPO) return;
     
     setIsSubmitting(true);
     
     // Find the approval for this PO
     const approval = approvals.find(a => 
-      a.type === 'purchase_order' && a.documentId === selectedPO.id
+      a.type === 'purchase_order' && a.documentId === expandedPO.id
     );
     
     setTimeout(() => {
       // Update the approval workflow
-      const workflow = {...approvalWorkflows[selectedPO.id]};
+      const workflow = {...approvalWorkflows[expandedPO.id]};
       const currentLevel = workflow.currentLevel;
       
       if (currentLevel <= workflow.levels.length) {
@@ -216,7 +215,7 @@ function PurchaseOrderApproval() {
         
         setApprovalWorkflows(prev => ({
           ...prev,
-          [selectedPO.id]: workflow
+          [expandedPO.id]: workflow
         }));
       }
       
@@ -228,7 +227,7 @@ function PurchaseOrderApproval() {
         }
         
         // Update the PO status
-        updatePurchaseOrder(selectedPO.id, { 
+        updatePurchaseOrder(expandedPO.id, { 
           status: 'approved',
           approvedAt: new Date().toISOString()
         });
@@ -241,27 +240,26 @@ function PurchaseOrderApproval() {
       
       setIsSubmitting(false);
       
-      // If this was the final approval, close the detail view
+      // If this was the final approval, close the expanded view
       if (currentLevel >= workflow.levels.length) {
-        setShowDetailView(false);
-        setSelectedPO(null);
+        setExpandedPO(null);
       }
     }, 1500);
   };
 
   const handleReject = () => {
-    if (!selectedPO) return;
+    if (!expandedPO) return;
     
     setIsSubmitting(true);
     
     // Find the approval for this PO
     const approval = approvals.find(a => 
-      a.type === 'purchase_order' && a.documentId === selectedPO.id
+      a.type === 'purchase_order' && a.documentId === expandedPO.id
     );
     
     setTimeout(() => {
       // Update the approval workflow
-      const workflow = {...approvalWorkflows[selectedPO.id]};
+      const workflow = {...approvalWorkflows[expandedPO.id]};
       const currentLevel = workflow.currentLevel;
       
       if (currentLevel <= workflow.levels.length) {
@@ -270,7 +268,7 @@ function PurchaseOrderApproval() {
         
         setApprovalWorkflows(prev => ({
           ...prev,
-          [selectedPO.id]: workflow
+          [expandedPO.id]: workflow
         }));
       }
       
@@ -280,7 +278,7 @@ function PurchaseOrderApproval() {
       }
       
       // Update the PO status
-      updatePurchaseOrder(selectedPO.id, { 
+      updatePurchaseOrder(expandedPO.id, { 
         status: 'rejected',
         rejectedAt: new Date().toISOString()
       });
@@ -291,8 +289,7 @@ function PurchaseOrderApproval() {
       }
       
       setIsSubmitting(false);
-      setShowDetailView(false);
-      setSelectedPO(null);
+      setExpandedPO(null);
     }, 1500);
   };
 
@@ -667,399 +664,333 @@ function PurchaseOrderApproval() {
       </motion.div>
 
       {/* Purchase Orders List */}
-      {!showDetailView ? (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden"
-        >
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    PO Number
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Vendor
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Department
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Created By
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Amount
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Priority
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Status
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {filteredPOs.map((po) => {
-                  // Determine department based on requisition or mock data
-                  const department = po.department || 'IT';
-                  // Determine creator
-                  const creator = po.createdBy || 'Mariah Scott';
-                  
-                  return (
-                    <tr key={po.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                        {po.id}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {po.vendor}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {department}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {creator}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                        ${po.total.toLocaleString()}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {getPriorityBadge(po.total)}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {getStatusBadge(po.status)}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <button
-                          onClick={() => {
-                            setSelectedPO(po);
-                            setShowDetailView(true);
-                          }}
-                          className="text-primary-600 hover:text-primary-900"
-                        >
-                          <Eye className="w-5 h-5" />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          
-          {filteredPOs.length === 0 && (
-            <div className="text-center py-12">
-              <ShoppingCart className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No purchase orders found</h3>
-              <p className="text-gray-600">
-                {searchTerm || statusFilter !== 'all' || priorityFilter !== 'all' || dateFilter !== 'all'
-                  ? 'Try adjusting your search criteria or filters to find what you\'re looking for.'
-                  : 'There are no purchase orders requiring your attention at this time.'}
-              </p>
-            </div>
-          )}
-        </motion.div>
-      ) : (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="space-y-6"
-        >
-          {/* Back Button */}
-          <button
-            onClick={() => {
-              setShowDetailView(false);
-              setSelectedPO(null);
-            }}
-            className="flex items-center text-primary-600 hover:text-primary-700"
-          >
-            <ChevronLeft className="w-5 h-5 mr-1" />
-            Back to List
-          </button>
-          
-          {/* PO Header */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <div className="flex items-center">
-                  <h2 className="text-2xl font-bold text-gray-900">{selectedPO.id}</h2>
-                  <div className="ml-3">
-                    {getStatusBadge(selectedPO.status)}
-                  </div>
-                </div>
-                <p className="text-gray-600 mt-1">
-                  Created on {new Date(selectedPO.createdAt).toLocaleDateString()} by Mariah Scott
-                </p>
-              </div>
-              <div className="mt-4 sm:mt-0 flex items-center">
-                {getPriorityBadge(selectedPO.total)}
-                <button className="ml-4 btn-secondary text-sm">
-                  <Download className="w-4 h-4 mr-2" />
-                  Download
-                </button>
-              </div>
-            </div>
-          </div>
-          
-          {/* PO Details */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <h3 className="text-lg font-medium text-gray-900 mb-4">Vendor Information</h3>
-                <div className="space-y-3">
-                  <div className="flex items-start">
-                    <Building className="w-5 h-5 text-gray-400 mt-0.5 mr-3" />
-                    <div>
-                      <p className="font-medium text-gray-900">{selectedPO.vendor}</p>
-                      <p className="text-sm text-gray-600">Vendor ID: {selectedPO.vendorId || 'VEN-001'}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start">
-                    <User className="w-5 h-5 text-gray-400 mt-0.5 mr-3" />
-                    <div>
-                      <p className="font-medium text-gray-900">Contact Person</p>
-                      <p className="text-sm text-gray-600">John Smith, Account Manager</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start">
-                    <DollarSign className="w-5 h-5 text-gray-400 mt-0.5 mr-3" />
-                    <div>
-                      <p className="font-medium text-gray-900">Payment Terms</p>
-                      <p className="text-sm text-gray-600">{selectedPO.paymentTerms || 'Net 30'}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-              <div>
-                <h3 className="text-lg font-medium text-gray-900 mb-4">Order Information</h3>
-                <div className="space-y-3">
-                  <div className="flex items-start">
-                    <Briefcase className="w-5 h-5 text-gray-400 mt-0.5 mr-3" />
-                    <div>
-                      <p className="font-medium text-gray-900">Department</p>
-                      <p className="text-sm text-gray-600">{selectedPO.department || 'IT'}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start">
-                    <Calendar className="w-5 h-5 text-gray-400 mt-0.5 mr-3" />
-                    <div>
-                      <p className="font-medium text-gray-900">Delivery Date</p>
-                      <p className="text-sm text-gray-600">{selectedPO.deliveryDate || 'Not specified'}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start">
-                    <DollarSign className="w-5 h-5 text-gray-400 mt-0.5 mr-3" />
-                    <div>
-                      <p className="font-medium text-gray-900">Total Amount</p>
-                      <p className="text-sm text-gray-600">${selectedPO.total.toLocaleString()}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          {/* Line Items */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">Line Items</h3>
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Item Description
-                    </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Quantity
-                    </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Unit Price
-                    </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Total
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {selectedPO.items && selectedPO.items.map((item, index) => (
-                    <tr key={index}>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {item.name}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item.quantity}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        ${item.unitPrice.toFixed(2)}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                        ${item.total.toFixed(2)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-                <tfoot className="bg-gray-50">
-                  <tr>
-                    <td colSpan="3" className="px-6 py-4 text-sm font-medium text-gray-900 text-right">
-                      Total:
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                      ${selectedPO.total.toFixed(2)}
-                    </td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-          </div>
-          
-          {/* Approval Workflow */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            {renderApprovalWorkflow(selectedPO.id)}
+      <div className="space-y-4">
+        {filteredPOs.length > 0 ? (
+          filteredPOs.map((po) => {
+            // Determine department based on requisition or mock data
+            const department = po.department || 'IT';
+            // Determine creator
+            const creator = po.createdBy || 'Mariah Scott';
+            const isExpanded = expandedPO && expandedPO.id === po.id;
             
-            {/* Comments Section */}
-            {renderComments(selectedPO.id)}
-            
-            {/* Comment Box */}
-            {showCommentBox && (
-              <div className="mt-6 bg-gray-50 p-4 rounded-lg">
-                <h4 className="text-sm font-medium text-gray-700 mb-2">Add Comment</h4>
-                <textarea
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  rows="3"
-                  className="input w-full"
-                  placeholder="Enter your comments here..."
-                ></textarea>
-                <div className="mt-3 flex justify-end space-x-3">
-                  <button
-                    onClick={() => setShowCommentBox(false)}
-                    className="btn-secondary text-sm"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={() => setShowAttachmentModal(true)}
-                    className="btn-secondary text-sm"
-                  >
-                    <Paperclip className="w-4 h-4 mr-2" />
-                    Attach Files
-                  </button>
-                  <button
-                    onClick={handleAddComment}
-                    disabled={!comment.trim()}
-                    className="btn-primary text-sm"
-                  >
-                    <MessageSquare className="w-4 h-4 mr-2" />
-                    Add Comment
-                  </button>
-                </div>
-              </div>
-            )}
-            
-            {/* Attachments */}
-            {attachments.length > 0 && (
-              <div className="mt-6">
-                <h4 className="text-sm font-medium text-gray-700 mb-2">Attachments</h4>
-                <div className="space-y-2">
-                  {attachments.map(attachment => (
-                    <div key={attachment.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+            return (
+              <motion.div
+                key={po.id}
+                layout
+                className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden"
+              >
+                {/* PO Header - Always visible */}
+                <div 
+                  className={`p-4 cursor-pointer hover:bg-gray-50 transition-colors ${isExpanded ? 'border-b border-gray-200' : ''}`}
+                  onClick={() => setExpandedPO(isExpanded ? null : po)}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1">
                       <div className="flex items-center">
-                        <FileText className="w-5 h-5 text-gray-400 mr-3" />
-                        <div>
-                          <p className="text-sm font-medium text-gray-900">{attachment.name}</p>
-                          <p className="text-xs text-gray-500">
-                            {(attachment.size / 1024).toFixed(2)} KB • Uploaded by {attachment.uploadedBy}
-                          </p>
+                        <h3 className="text-lg font-semibold text-gray-900">{po.id}</h3>
+                        <div className="ml-3">
+                          {getStatusBadge(po.status)}
+                        </div>
+                        <div className="ml-3">
+                          {getPriorityBadge(po.total)}
                         </div>
                       </div>
-                      <div className="flex space-x-2">
-                        <button className="text-gray-400 hover:text-gray-600">
-                          <Eye className="w-4 h-4" />
-                        </button>
-                        <button className="text-gray-400 hover:text-gray-600">
-                          <Download className="w-4 h-4" />
-                        </button>
-                        <button 
-                          onClick={() => setAttachments(attachments.filter(a => a.id !== attachment.id))}
-                          className="text-gray-400 hover:text-red-600"
-                        >
-                          <X className="w-4 h-4" />
-                        </button>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-2">
+                        <div className="text-sm text-gray-600">
+                          <span className="font-medium">Vendor:</span> {po.vendor}
+                        </div>
+                        <div className="text-sm text-gray-600">
+                          <span className="font-medium">Department:</span> {department}
+                        </div>
+                        <div className="text-sm text-gray-600">
+                          <span className="font-medium">Created:</span> {new Date(po.createdAt).toLocaleDateString()} by {creator}
+                        </div>
+                        <div className="text-sm text-gray-600">
+                          <span className="font-medium">Amount:</span> ${po.total.toLocaleString()}
+                        </div>
                       </div>
                     </div>
-                  ))}
+                    
+                    <div className="flex items-center ml-4">
+                      {isExpanded ? (
+                        <ChevronUp className="w-5 h-5 text-gray-400" />
+                      ) : (
+                        <ChevronDown className="w-5 h-5 text-gray-400" />
+                      )}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            )}
-            
-            {/* Action Buttons */}
-            <div className="mt-6 pt-6 border-t border-gray-200 flex justify-end space-x-3">
-              <button
-                onClick={() => {
-                  setShowDetailView(false);
-                  setSelectedPO(null);
-                }}
-                className="btn-secondary"
-              >
-                Close
-              </button>
-              
-              {selectedPO.status === 'pending' && (
-                <>
-                  <button
-                    onClick={() => setShowCommentBox(true)}
-                    className="btn-secondary"
-                  >
-                    <MessageSquare className="w-4 h-4 mr-2" />
-                    Add Comment
-                  </button>
-                  <button
-                    onClick={handleReject}
-                    disabled={isSubmitting}
-                    className="btn-danger"
-                  >
-                    {isSubmitting ? (
-                      <div className="flex items-center">
-                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                        Processing...
+                
+                {/* Expanded Content */}
+                <AnimatePresence>
+                  {isExpanded && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.3 }}
+                      className="p-6 bg-gray-50"
+                    >
+                      <div className="space-y-6">
+                        {/* PO Details */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div>
+                            <h3 className="text-lg font-medium text-gray-900 mb-4">Vendor Information</h3>
+                            <div className="space-y-3">
+                              <div className="flex items-start">
+                                <Building className="w-5 h-5 text-gray-400 mt-0.5 mr-3" />
+                                <div>
+                                  <p className="font-medium text-gray-900">{po.vendor}</p>
+                                  <p className="text-sm text-gray-600">Vendor ID: {po.vendorId || 'VEN-001'}</p>
+                                </div>
+                              </div>
+                              <div className="flex items-start">
+                                <User className="w-5 h-5 text-gray-400 mt-0.5 mr-3" />
+                                <div>
+                                  <p className="font-medium text-gray-900">Contact Person</p>
+                                  <p className="text-sm text-gray-600">John Smith, Account Manager</p>
+                                </div>
+                              </div>
+                              <div className="flex items-start">
+                                <DollarSign className="w-5 h-5 text-gray-400 mt-0.5 mr-3" />
+                                <div>
+                                  <p className="font-medium text-gray-900">Payment Terms</p>
+                                  <p className="text-sm text-gray-600">{po.paymentTerms || 'Net 30'}</p>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <h3 className="text-lg font-medium text-gray-900 mb-4">Order Information</h3>
+                            <div className="space-y-3">
+                              <div className="flex items-start">
+                                <Briefcase className="w-5 h-5 text-gray-400 mt-0.5 mr-3" />
+                                <div>
+                                  <p className="font-medium text-gray-900">Department</p>
+                                  <p className="text-sm text-gray-600">{department}</p>
+                                </div>
+                              </div>
+                              <div className="flex items-start">
+                                <Calendar className="w-5 h-5 text-gray-400 mt-0.5 mr-3" />
+                                <div>
+                                  <p className="font-medium text-gray-900">Delivery Date</p>
+                                  <p className="text-sm text-gray-600">{po.deliveryDate || 'Not specified'}</p>
+                                </div>
+                              </div>
+                              <div className="flex items-start">
+                                <DollarSign className="w-5 h-5 text-gray-400 mt-0.5 mr-3" />
+                                <div>
+                                  <p className="font-medium text-gray-900">Total Amount</p>
+                                  <p className="text-sm text-gray-600">${po.total.toLocaleString()}</p>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        {/* Line Items */}
+                        <div>
+                          <h3 className="text-lg font-medium text-gray-900 mb-4">Line Items</h3>
+                          <div className="overflow-x-auto">
+                            <table className="min-w-full divide-y divide-gray-200">
+                              <thead className="bg-gray-50">
+                                <tr>
+                                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Item Description
+                                  </th>
+                                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Quantity
+                                  </th>
+                                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Unit Price
+                                  </th>
+                                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Total
+                                  </th>
+                                </tr>
+                              </thead>
+                              <tbody className="bg-white divide-y divide-gray-200">
+                                {po.items && po.items.map((item, index) => (
+                                  <tr key={index}>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                      {item.name}
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                      {item.quantity}
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                      ${item.unitPrice.toFixed(2)}
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                      ${item.total.toFixed(2)}
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                              <tfoot className="bg-gray-50">
+                                <tr>
+                                  <td colSpan="3" className="px-6 py-4 text-sm font-medium text-gray-900 text-right">
+                                    Total:
+                                  </td>
+                                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                    ${po.total.toFixed(2)}
+                                  </td>
+                                </tr>
+                              </tfoot>
+                            </table>
+                          </div>
+                        </div>
+                        
+                        {/* Approval Workflow */}
+                        <div>
+                          {renderApprovalWorkflow(po.id)}
+                          
+                          {/* Comments Section */}
+                          {renderComments(po.id)}
+                          
+                          {/* Comment Box */}
+                          {showCommentBox && (
+                            <div className="mt-6 bg-white p-4 rounded-lg border border-gray-200">
+                              <h4 className="text-sm font-medium text-gray-700 mb-2">Add Comment</h4>
+                              <textarea
+                                value={comment}
+                                onChange={(e) => setComment(e.target.value)}
+                                rows="3"
+                                className="input w-full"
+                                placeholder="Enter your comments here..."
+                              ></textarea>
+                              <div className="mt-3 flex justify-end space-x-3">
+                                <button
+                                  onClick={() => setShowCommentBox(false)}
+                                  className="btn-secondary text-sm"
+                                >
+                                  Cancel
+                                </button>
+                                <button
+                                  onClick={() => setShowAttachmentModal(true)}
+                                  className="btn-secondary text-sm"
+                                >
+                                  <Paperclip className="w-4 h-4 mr-2" />
+                                  Attach Files
+                                </button>
+                                <button
+                                  onClick={handleAddComment}
+                                  disabled={!comment.trim()}
+                                  className="btn-primary text-sm"
+                                >
+                                  <MessageSquare className="w-4 h-4 mr-2" />
+                                  Add Comment
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                          
+                          {/* Attachments */}
+                          {attachments.length > 0 && (
+                            <div className="mt-6">
+                              <h4 className="text-sm font-medium text-gray-700 mb-2">Attachments</h4>
+                              <div className="space-y-2">
+                                {attachments.map(attachment => (
+                                  <div key={attachment.id} className="flex items-center justify-between p-3 bg-white rounded-lg border border-gray-200">
+                                    <div className="flex items-center">
+                                      <FileText className="w-5 h-5 text-gray-400 mr-3" />
+                                      <div>
+                                        <p className="text-sm font-medium text-gray-900">{attachment.name}</p>
+                                        <p className="text-xs text-gray-500">
+                                          {(attachment.size / 1024).toFixed(2)} KB • Uploaded by {attachment.uploadedBy}
+                                        </p>
+                                      </div>
+                                    </div>
+                                    <div className="flex space-x-2">
+                                      <button className="text-gray-400 hover:text-gray-600">
+                                        <Eye className="w-4 h-4" />
+                                      </button>
+                                      <button className="text-gray-400 hover:text-gray-600">
+                                        <Download className="w-4 h-4" />
+                                      </button>
+                                      <button 
+                                        onClick={() => setAttachments(attachments.filter(a => a.id !== attachment.id))}
+                                        className="text-gray-400 hover:text-red-600"
+                                      >
+                                        <X className="w-4 h-4" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                        
+                        {/* Action Buttons */}
+                        <div className="pt-4 border-t border-gray-200 flex justify-end space-x-3">
+                          {po.status === 'pending' && (
+                            <>
+                              <button
+                                onClick={() => setShowCommentBox(true)}
+                                className="btn-secondary"
+                              >
+                                <MessageSquare className="w-4 h-4 mr-2" />
+                                Add Comment
+                              </button>
+                              <button
+                                onClick={handleReject}
+                                disabled={isSubmitting}
+                                className="btn-danger"
+                              >
+                                {isSubmitting ? (
+                                  <div className="flex items-center">
+                                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                                    Processing...
+                                  </div>
+                                ) : (
+                                  <>
+                                    <XCircle className="w-4 h-4 mr-2" />
+                                    Reject
+                                  </>
+                                )}
+                              </button>
+                              <button
+                                onClick={handleApprove}
+                                disabled={isSubmitting}
+                                className="btn-success"
+                              >
+                                {isSubmitting ? (
+                                  <div className="flex items-center">
+                                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                                    Processing...
+                                  </div>
+                                ) : (
+                                  <>
+                                    <CheckCircle className="w-4 h-4 mr-2" />
+                                    Approve
+                                  </>
+                                )}
+                              </button>
+                            </>
+                          )}
+                        </div>
                       </div>
-                    ) : (
-                      <>
-                        <XCircle className="w-4 h-4 mr-2" />
-                        Reject
-                      </>
-                    )}
-                  </button>
-                  <button
-                    onClick={handleApprove}
-                    disabled={isSubmitting}
-                    className="btn-success"
-                  >
-                    {isSubmitting ? (
-                      <div className="flex items-center">
-                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                        Processing...
-                      </div>
-                    ) : (
-                      <>
-                        <CheckCircle className="w-4 h-4 mr-2" />
-                        Approve
-                      </>
-                    )}
-                  </button>
-                </>
-              )}
-            </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
+            );
+          })
+        ) : (
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
+            <ShoppingCart className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 mb-2">No purchase orders found</h3>
+            <p className="text-gray-600">
+              {searchTerm || statusFilter !== 'all' || priorityFilter !== 'all' || dateFilter !== 'all'
+                ? 'Try adjusting your search criteria or filters to find what you\'re looking for.'
+                : 'There are no purchase orders requiring your attention at this time.'}
+            </p>
           </div>
-        </motion.div>
-      )}
+        )}
+      </div>
       
       {/* Attachment Modal */}
       {showAttachmentModal && (
@@ -1117,23 +1048,5 @@ function PurchaseOrderApproval() {
     </div>
   );
 }
-
-// Helper component for back button
-const ChevronLeft = ({ className }) => {
-  return (
-    <svg 
-      xmlns="http://www.w3.org/2000/svg" 
-      viewBox="0 0 24 24" 
-      fill="none" 
-      stroke="currentColor" 
-      strokeWidth="2" 
-      strokeLinecap="round" 
-      strokeLinejoin="round" 
-      className={className}
-    >
-      <polyline points="15 18 9 12 15 6"></polyline>
-    </svg>
-  );
-};
 
 export default PurchaseOrderApproval;
