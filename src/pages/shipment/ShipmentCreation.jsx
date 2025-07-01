@@ -1,68 +1,61 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { useForm, Controller } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import { useDropzone } from 'react-dropzone';
-import Select from 'react-select';
+import { useForm, Controller } from 'react-hook-form';
 import { 
-  Truck, 
   Package, 
+  Truck, 
   Building, 
   MapPin, 
   Calendar, 
-  FileText, 
+  DollarSign, 
   Plus, 
   Trash2, 
-  Upload, 
-  CheckCircle, 
-  AlertCircle, 
-  Info, 
+  Save, 
+  ArrowLeft, 
   Loader2, 
-  Save,
-  ArrowRight,
-  X,
+  Globe, 
+  Ship, 
+  Plane, 
   Zap,
-  Globe,
-  DollarSign,
-  Scale,
-  Box
+  AlertCircle,
+  CheckCircle,
+  Info
 } from 'lucide-react';
 import useShipmentStore from '../../stores/shipmentStore';
 
 function ShipmentCreation() {
   const navigate = useNavigate();
   const { 
+    createShipment, 
     suppliers, 
     countries, 
     shippingModes, 
-    incoterms, 
-    documentTypes,
-    createShipment, 
-    addDocumentToShipment,
+    incoterms,
     isLoading 
   } = useShipmentStore();
   
   const { register, handleSubmit, control, watch, setValue, formState: { errors } } = useForm({
     defaultValues: {
-      supplier: null,
+      supplier: '',
       origin: {
-        country: null,
+        country: '',
         city: '',
         port: '',
         address: ''
       },
       destination: {
-        country: null,
+        country: '',
         city: '',
         port: '',
         address: ''
       },
       shipmentDetails: {
-        mode: null,
+        mode: '',
         carrier: '',
         estimatedDeparture: '',
         estimatedArrival: '',
-        incoterm: null,
+        incoterm: '',
         totalWeight: '',
         weightUnit: 'kg',
         totalVolume: '',
@@ -79,7 +72,7 @@ function ShipmentCreation() {
           unitValue: 0,
           totalValue: 0,
           hsCode: '',
-          countryOfOrigin: null,
+          countryOfOrigin: '',
           weight: 0,
           weightUnit: 'kg',
           dimensions: ''
@@ -88,270 +81,124 @@ function ShipmentCreation() {
     }
   });
   
-  const [step, setStep] = useState(1);
-  const [uploadedDocuments, setUploadedDocuments] = useState([]);
-  const [isUploading, setIsUploading] = useState(false);
-  const [showAIInsights, setShowAIInsights] = useState(false);
-  const [aiInsights, setAiInsights] = useState(null);
+  const [currentStep, setCurrentStep] = useState(1);
+  const [aiSuggestions, setAiSuggestions] = useState(null);
+  const [isGeneratingSuggestions, setIsGeneratingSuggestions] = useState(false);
+  const [showAiSuggestions, setShowAiSuggestions] = useState(false);
   
-  // Watch form values for calculations
-  const watchedItems = watch('items');
+  const selectedMode = watch('shipmentDetails.mode');
+  const items = watch('items');
   
-  // Calculate total values when items change
+  // Calculate total value for each item
   const calculateItemTotal = (index) => {
-    const item = watchedItems[index];
-    if (item && item.quantity && item.unitValue) {
-      const total = parseFloat(item.quantity) * parseFloat(item.unitValue);
-      setValue(`items.${index}.totalValue`, total);
-    }
+    const quantity = parseFloat(items[index].quantity) || 0;
+    const unitValue = parseFloat(items[index].unitValue) || 0;
+    const totalValue = quantity * unitValue;
+    
+    setValue(`items.${index}.totalValue`, totalValue);
+    return totalValue;
   };
   
-  // Dropzone setup for document uploads
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    accept: {
-      'application/pdf': ['.pdf'],
-      'image/jpeg': ['.jpg', '.jpeg'],
-      'image/png': ['.png']
-    },
-    onDrop: acceptedFiles => {
-      setIsUploading(true);
-      
-      // Process each file
-      const newDocuments = acceptedFiles.map(file => ({
-        file,
-        type: '',
-        number: '',
-        issueDate: new Date().toISOString().split('T')[0],
-        status: 'Uploading',
-        progress: 0
-      }));
-      
-      setUploadedDocuments([...uploadedDocuments, ...newDocuments]);
-      
-      // Simulate upload progress
-      const simulateProgress = () => {
-        setUploadedDocuments(prevDocs => 
-          prevDocs.map(doc => {
-            if (doc.status === 'Uploading' && doc.progress < 100) {
-              return {
-                ...doc,
-                progress: Math.min(doc.progress + 20, 100),
-                status: doc.progress + 20 >= 100 ? 'Uploaded' : 'Uploading'
-              };
-            }
-            return doc;
-          })
-        );
-      };
-      
-      // Update progress every 500ms
-      const progressInterval = setInterval(simulateProgress, 500);
-      
-      // Clear interval after all uploads complete
-      setTimeout(() => {
-        clearInterval(progressInterval);
-        setIsUploading(false);
-      }, 2500);
-    }
-  });
-  
-  // Add a new item row
+  // Add new item
   const addItem = () => {
-    const currentItems = watch('items');
-    setValue('items', [
-      ...currentItems,
-      {
-        description: '',
-        quantity: 1,
-        unitOfMeasure: 'units',
-        unitValue: 0,
-        totalValue: 0,
-        hsCode: '',
-        countryOfOrigin: null,
-        weight: 0,
-        weightUnit: 'kg',
-        dimensions: ''
-      }
-    ]);
+    const newItem = {
+      description: '',
+      quantity: 1,
+      unitOfMeasure: 'units',
+      unitValue: 0,
+      totalValue: 0,
+      hsCode: '',
+      countryOfOrigin: '',
+      weight: 0,
+      weightUnit: 'kg',
+      dimensions: ''
+    };
+    
+    setValue('items', [...items, newItem]);
   };
   
-  // Remove an item row
+  // Remove item
   const removeItem = (index) => {
-    const currentItems = watch('items');
-    if (currentItems.length > 1) {
-      setValue('items', currentItems.filter((_, i) => i !== index));
+    if (items.length > 1) {
+      const updatedItems = [...items];
+      updatedItems.splice(index, 1);
+      setValue('items', updatedItems);
     }
   };
   
-  // Handle document type change
-  const handleDocumentTypeChange = (index, type) => {
-    const updatedDocs = [...uploadedDocuments];
-    updatedDocs[index].type = type;
-    setUploadedDocuments(updatedDocs);
-  };
-  
-  // Handle document number change
-  const handleDocumentNumberChange = (index, number) => {
-    const updatedDocs = [...uploadedDocuments];
-    updatedDocs[index].number = number;
-    setUploadedDocuments(updatedDocs);
-  };
-  
-  // Handle document date change
-  const handleDocumentDateChange = (index, date) => {
-    const updatedDocs = [...uploadedDocuments];
-    updatedDocs[index].issueDate = date;
-    setUploadedDocuments(updatedDocs);
-  };
-  
-  // Remove a document
-  const removeDocument = (index) => {
-    setUploadedDocuments(uploadedDocuments.filter((_, i) => i !== index));
-  };
-  
-  // Get AI insights
-  const getAIInsights = () => {
-    setShowAIInsights(true);
+  // Get AI suggestions for HS codes
+  const getAiSuggestions = () => {
+    setIsGeneratingSuggestions(true);
     
     // Simulate AI processing
     setTimeout(() => {
-      const formData = watch();
-      
-      // Generate insights based on form data
-      const insights = {
-        hsCodeSuggestions: formData.items.map(item => ({
-          description: item.description,
-          suggestedHsCode: item.hsCode || generateRandomHSCode(),
-          confidence: Math.floor(Math.random() * 30) + 70, // 70-99%
-          notes: 'Based on product description and historical data'
-        })),
-        complianceAlerts: [],
-        shippingRecommendations: [],
-        documentRequirements: []
-      };
-      
-      // Add compliance alerts based on countries
-      if (formData.origin.country?.value === 'CN') {
-        insights.complianceAlerts.push({
-          type: 'Country of Origin',
-          severity: 'Medium',
-          message: 'Shipments from China may require additional documentation and scrutiny'
-        });
-      }
-      
-      // Add document requirements based on shipping mode and countries
-      const requiredDocs = ['Commercial Invoice', 'Packing List'];
-      
-      if (formData.shipmentDetails.mode?.value === 'ocean') {
-        requiredDocs.push('Bill of Lading');
-      } else if (formData.shipmentDetails.mode?.value === 'air') {
-        requiredDocs.push('Air Waybill');
-      }
-      
-      if (formData.origin.country?.value !== formData.destination.country?.value) {
-        requiredDocs.push('Certificate of Origin');
+      const suggestions = items.map(item => {
+        // Generate mock HS code suggestions based on item description
+        let suggestedHsCode = '';
+        let confidence = 0;
         
-        if (formData.destination.country?.value === 'US') {
-          requiredDocs.push('Importer Security Filing');
-          
-          insights.complianceAlerts.push({
-            type: 'ISF Filing',
-            severity: 'High',
-            message: 'ISF filing must be completed 24 hours before vessel departure'
-          });
+        if (item.description.toLowerCase().includes('laptop')) {
+          suggestedHsCode = '8471.30.0100';
+          confidence = 95;
+        } else if (item.description.toLowerCase().includes('monitor')) {
+          suggestedHsCode = '8528.52.0000';
+          confidence = 92;
+        } else if (item.description.toLowerCase().includes('phone') || item.description.toLowerCase().includes('smartphone')) {
+          suggestedHsCode = '8517.12.0000';
+          confidence = 97;
+        } else if (item.description.toLowerCase().includes('tablet')) {
+          suggestedHsCode = '8471.30.0100';
+          confidence = 90;
+        } else if (item.description.toLowerCase().includes('desk') || item.description.toLowerCase().includes('table')) {
+          suggestedHsCode = '9403.30.8000';
+          confidence = 88;
+        } else if (item.description.toLowerCase().includes('chair')) {
+          suggestedHsCode = '9401.30.8000';
+          confidence = 89;
+        } else {
+          // Generate a random HS code for other items
+          suggestedHsCode = `${Math.floor(Math.random() * 9000) + 1000}.${Math.floor(Math.random() * 90) + 10}.${Math.floor(Math.random() * 9000) + 1000}`;
+          confidence = Math.floor(Math.random() * 30) + 60; // 60-90% confidence
         }
-      }
+        
+        return {
+          description: item.description,
+          suggestedHsCode,
+          confidence,
+          alternativeCodes: [
+            { code: `${Math.floor(Math.random() * 9000) + 1000}.${Math.floor(Math.random() * 90) + 10}.${Math.floor(Math.random() * 9000) + 1000}`, confidence: Math.floor(Math.random() * 20) + 70 },
+            { code: `${Math.floor(Math.random() * 9000) + 1000}.${Math.floor(Math.random() * 90) + 10}.${Math.floor(Math.random() * 9000) + 1000}`, confidence: Math.floor(Math.random() * 20) + 60 }
+          ]
+        };
+      });
       
-      insights.documentRequirements = requiredDocs.map(doc => ({
-        document: doc,
-        required: true,
-        notes: `Required for ${formData.shipmentDetails.mode?.label || 'all'} shipments`
-      }));
-      
-      // Add shipping recommendations
-      if (formData.items.reduce((acc, item) => acc + (item.totalValue || 0), 0) > 100000) {
-        insights.shippingRecommendations.push({
-          type: 'Insurance',
-          recommendation: 'Consider cargo insurance for high-value shipment',
-          impact: 'Reduces financial risk in case of damage or loss'
-        });
-      }
-      
-      if (formData.shipmentDetails.mode?.value === 'ocean' && 
-          formData.origin.country?.value !== formData.destination.country?.value) {
-        insights.shippingRecommendations.push({
-          type: 'Customs Broker',
-          recommendation: 'Engage customs broker early in the process',
-          impact: 'Ensures smooth customs clearance and reduces delays'
-        });
-      }
-      
-      setAiInsights(insights);
-    }, 1500);
+      setAiSuggestions(suggestions);
+      setShowAiSuggestions(true);
+      setIsGeneratingSuggestions(false);
+    }, 2000);
   };
   
-  // Generate a random HS code for demo purposes
-  const generateRandomHSCode = () => {
-    const sections = [
-      Math.floor(Math.random() * 99).toString().padStart(2, '0'),
-      Math.floor(Math.random() * 99).toString().padStart(2, '0'),
-      Math.floor(Math.random() * 99).toString().padStart(2, '0'),
-      Math.floor(Math.random() * 99).toString().padStart(2, '0')
-    ];
-    return sections.join('.');
+  // Apply HS code suggestion
+  const applyHsCodeSuggestion = (index, hsCode) => {
+    setValue(`items.${index}.hsCode`, hsCode);
   };
   
   // Handle form submission
   const onSubmit = async (data) => {
     try {
-      // Transform the data to match the expected format
-      const transformedData = {
-        supplier: {
-          id: data.supplier.value,
-          name: data.supplier.label,
-          location: suppliers.find(s => s.id === data.supplier.value)?.location || '',
-          contactEmail: suppliers.find(s => s.id === data.supplier.value)?.contactEmail || '',
-          contactPhone: suppliers.find(s => s.id === data.supplier.value)?.contactPhone || ''
-        },
-        origin: {
-          country: data.origin.country.label,
-          city: data.origin.city,
-          port: data.origin.port,
-          address: data.origin.address
-        },
-        destination: {
-          country: data.destination.country.label,
-          city: data.destination.city,
-          port: data.destination.port,
-          address: data.destination.address
-        },
+      // Find the selected supplier object
+      const selectedSupplier = suppliers.find(s => s.id === data.supplier);
+      
+      // Prepare shipment data
+      const shipmentData = {
+        supplier: selectedSupplier,
+        origin: data.origin,
+        destination: data.destination,
         shipmentDetails: {
-          mode: data.shipmentDetails.mode.label,
-          carrier: data.shipmentDetails.carrier,
-          estimatedDeparture: new Date(data.shipmentDetails.estimatedDeparture).toISOString(),
-          estimatedArrival: new Date(data.shipmentDetails.estimatedArrival).toISOString(),
-          status: 'Created',
-          incoterm: data.shipmentDetails.incoterm.value,
-          totalWeight: parseFloat(data.shipmentDetails.totalWeight),
-          weightUnit: data.shipmentDetails.weightUnit,
-          totalVolume: parseFloat(data.shipmentDetails.totalVolume),
-          volumeUnit: data.shipmentDetails.volumeUnit,
-          containerType: data.shipmentDetails.containerType,
-          containerCount: parseInt(data.shipmentDetails.containerCount),
-          palletCount: parseInt(data.shipmentDetails.palletCount)
+          ...data.shipmentDetails,
+          status: 'Scheduled'
         },
-        items: data.items.map(item => ({
-          description: item.description,
-          quantity: parseInt(item.quantity),
-          unitOfMeasure: item.unitOfMeasure,
-          unitValue: parseFloat(item.unitValue),
-          totalValue: parseFloat(item.totalValue),
-          hsCode: item.hsCode,
-          countryOfOrigin: item.countryOfOrigin?.label || '',
-          weight: parseFloat(item.weight),
-          weightUnit: item.weightUnit,
-          dimensions: item.dimensions
-        })),
+        items: data.items,
         customs: {
           brokerName: '',
           brokerReference: '',
@@ -365,32 +212,18 @@ function ShipmentCreation() {
         },
         compliance: {
           status: 'Documents Missing',
-          requiredDocuments: aiInsights?.documentRequirements?.filter(d => d.required).map(d => d.document) || 
-                            ['Commercial Invoice', 'Packing List'],
-          missingDocuments: aiInsights?.documentRequirements?.filter(d => d.required).map(d => d.document) || 
-                           ['Commercial Invoice', 'Packing List'],
+          requiredDocuments: ['Commercial Invoice', 'Packing List', 'Bill of Lading'],
+          missingDocuments: ['Commercial Invoice', 'Packing List', 'Bill of Lading'],
           restrictedItems: false,
           licensesRequired: false,
           aiRiskScore: Math.floor(Math.random() * 50) + 10, // 10-60
-          aiRiskLevel: 'Medium',
+          aiRiskLevel: 'Low',
           aiRiskNotes: 'Initial risk assessment based on shipment details.'
         }
       };
       
       // Create the shipment
-      const newShipment = await createShipment(transformedData);
-      
-      // Upload documents if any
-      for (const doc of uploadedDocuments) {
-        if (doc.status === 'Uploaded' && doc.type && doc.number) {
-          await addDocumentToShipment(newShipment.id, {
-            type: doc.type,
-            number: doc.number,
-            issueDate: new Date(doc.issueDate).toISOString(),
-            url: URL.createObjectURL(doc.file)
-          });
-        }
-      }
+      const newShipment = await createShipment(shipmentData);
       
       // Navigate to the shipment details page
       navigate(`/shipment/details/${newShipment.id}`);
@@ -399,118 +232,69 @@ function ShipmentCreation() {
     }
   };
   
+  // Next step
+  const goToNextStep = () => {
+    setCurrentStep(currentStep + 1);
+    window.scrollTo(0, 0);
+  };
+  
+  // Previous step
+  const goToPreviousStep = () => {
+    setCurrentStep(currentStep - 1);
+    window.scrollTo(0, 0);
+  };
+  
   // Render step content
   const renderStepContent = () => {
-    switch (step) {
+    switch (currentStep) {
       case 1:
         return (
           <div className="space-y-6">
-            <div className="bg-blue-50 p-4 rounded-lg">
-              <div className="flex">
-                <div className="flex-shrink-0">
-                  <Info className="h-5 w-5 text-blue-400" />
-                </div>
-                <div className="ml-3">
-                  <h3 className="text-sm font-medium text-blue-800">Shipment Information</h3>
-                  <div className="mt-2 text-sm text-blue-700">
-                    <p>Enter basic information about the supplier and shipment locations.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            {/* Supplier Selection */}
-            <div className="card">
-              <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center">
-                <Building className="w-5 h-5 mr-2 text-primary-600" />
-                Supplier Information
-              </h3>
+            <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+              <h2 className="text-lg font-medium text-gray-900 mb-4">Supplier Information</h2>
               
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Select Supplier
+                    Supplier
                   </label>
-                  <Controller
-                    name="supplier"
-                    control={control}
-                    rules={{ required: 'Supplier is required' }}
-                    render={({ field }) => (
-                      <Select
-                        {...field}
-                        options={suppliers.map(supplier => ({
-                          value: supplier.id,
-                          label: supplier.name
-                        }))}
-                        className="react-select-container"
-                        classNamePrefix="react-select"
-                        placeholder="Select a supplier..."
-                        isClearable
-                      />
-                    )}
-                  />
+                  <select
+                    {...register('supplier', { required: 'Supplier is required' })}
+                    className={`input ${errors.supplier ? 'border-red-300' : ''}`}
+                  >
+                    <option value="">Select a supplier...</option>
+                    {suppliers.map(supplier => (
+                      <option key={supplier.id} value={supplier.id}>
+                        {supplier.name} - {supplier.location}
+                      </option>
+                    ))}
+                  </select>
                   {errors.supplier && (
                     <p className="mt-1 text-sm text-red-600">{errors.supplier.message}</p>
                   )}
                 </div>
-                
-                {watch('supplier') && (
-                  <div className="bg-gray-50 p-4 rounded-lg">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <span className="text-sm font-medium text-gray-500">Location:</span>
-                        <p className="text-sm text-gray-900">
-                          {suppliers.find(s => s.id === watch('supplier')?.value)?.location || 'N/A'}
-                        </p>
-                      </div>
-                      <div>
-                        <span className="text-sm font-medium text-gray-500">Contact Email:</span>
-                        <p className="text-sm text-gray-900">
-                          {suppliers.find(s => s.id === watch('supplier')?.value)?.contactEmail || 'N/A'}
-                        </p>
-                      </div>
-                      <div>
-                        <span className="text-sm font-medium text-gray-500">Contact Phone:</span>
-                        <p className="text-sm text-gray-900">
-                          {suppliers.find(s => s.id === watch('supplier')?.value)?.contactPhone || 'N/A'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
               </div>
             </div>
             
-            {/* Origin Information */}
-            <div className="card">
-              <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center">
-                <MapPin className="w-5 h-5 mr-2 text-primary-600" />
-                Origin Information
-              </h3>
+            <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+              <h2 className="text-lg font-medium text-gray-900 mb-4">Origin Information</h2>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Country
                   </label>
-                  <Controller
-                    name="origin.country"
-                    control={control}
-                    rules={{ required: 'Country is required' }}
-                    render={({ field }) => (
-                      <Select
-                        {...field}
-                        options={countries.map(country => ({
-                          value: country.code,
-                          label: country.name
-                        }))}
-                        className="react-select-container"
-                        classNamePrefix="react-select"
-                        placeholder="Select country..."
-                        isClearable
-                      />
-                    )}
-                  />
+                  <select
+                    {...register('origin.country', { required: 'Origin country is required' })}
+                    className={`input ${errors.origin?.country ? 'border-red-300' : ''}`}
+                  >
+                    <option value="">Select a country...</option>
+                    {countries.map(country => (
+                      <option key={country.code} value={country.name}>
+                        {country.name}
+                      </option>
+                    ))}
+                  </select>
                   {errors.origin?.country && (
                     <p className="mt-1 text-sm text-red-600">{errors.origin.country.message}</p>
                   )}
@@ -522,9 +306,9 @@ function ShipmentCreation() {
                   </label>
                   <input
                     type="text"
-                    className="input"
-                    placeholder="Enter city"
-                    {...register('origin.city', { required: 'City is required' })}
+                    {...register('origin.city', { required: 'Origin city is required' })}
+                    className={`input ${errors.origin?.city ? 'border-red-300' : ''}`}
+                    placeholder="City"
                   />
                   {errors.origin?.city && (
                     <p className="mt-1 text-sm text-red-600">{errors.origin.city.message}</p>
@@ -533,14 +317,17 @@ function ShipmentCreation() {
                 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Port / Airport / Facility
+                    Port / Airport
                   </label>
                   <input
                     type="text"
-                    className="input"
-                    placeholder="Enter port or facility name"
-                    {...register('origin.port')}
+                    {...register('origin.port', { required: 'Origin port is required' })}
+                    className={`input ${errors.origin?.port ? 'border-red-300' : ''}`}
+                    placeholder="Port or airport name"
                   />
+                  {errors.origin?.port && (
+                    <p className="mt-1 text-sm text-red-600">{errors.origin.port.message}</p>
+                  )}
                 </div>
                 
                 <div className="md:col-span-2">
@@ -549,9 +336,9 @@ function ShipmentCreation() {
                   </label>
                   <input
                     type="text"
-                    className="input"
-                    placeholder="Enter complete address"
-                    {...register('origin.address', { required: 'Address is required' })}
+                    {...register('origin.address', { required: 'Origin address is required' })}
+                    className={`input ${errors.origin?.address ? 'border-red-300' : ''}`}
+                    placeholder="Full address"
                   />
                   {errors.origin?.address && (
                     <p className="mt-1 text-sm text-red-600">{errors.origin.address.message}</p>
@@ -560,36 +347,25 @@ function ShipmentCreation() {
               </div>
             </div>
             
-            {/* Destination Information */}
-            <div className="card">
-              <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center">
-                <MapPin className="w-5 h-5 mr-2 text-primary-600" />
-                Destination Information
-              </h3>
+            <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+              <h2 className="text-lg font-medium text-gray-900 mb-4">Destination Information</h2>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Country
                   </label>
-                  <Controller
-                    name="destination.country"
-                    control={control}
-                    rules={{ required: 'Country is required' }}
-                    render={({ field }) => (
-                      <Select
-                        {...field}
-                        options={countries.map(country => ({
-                          value: country.code,
-                          label: country.name
-                        }))}
-                        className="react-select-container"
-                        classNamePrefix="react-select"
-                        placeholder="Select country..."
-                        isClearable
-                      />
-                    )}
-                  />
+                  <select
+                    {...register('destination.country', { required: 'Destination country is required' })}
+                    className={`input ${errors.destination?.country ? 'border-red-300' : ''}`}
+                  >
+                    <option value="">Select a country...</option>
+                    {countries.map(country => (
+                      <option key={country.code} value={country.name}>
+                        {country.name}
+                      </option>
+                    ))}
+                  </select>
                   {errors.destination?.country && (
                     <p className="mt-1 text-sm text-red-600">{errors.destination.country.message}</p>
                   )}
@@ -601,9 +377,9 @@ function ShipmentCreation() {
                   </label>
                   <input
                     type="text"
-                    className="input"
-                    placeholder="Enter city"
-                    {...register('destination.city', { required: 'City is required' })}
+                    {...register('destination.city', { required: 'Destination city is required' })}
+                    className={`input ${errors.destination?.city ? 'border-red-300' : ''}`}
+                    placeholder="City"
                   />
                   {errors.destination?.city && (
                     <p className="mt-1 text-sm text-red-600">{errors.destination.city.message}</p>
@@ -612,14 +388,17 @@ function ShipmentCreation() {
                 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Port / Airport / Facility
+                    Port / Airport
                   </label>
                   <input
                     type="text"
-                    className="input"
-                    placeholder="Enter port or facility name"
-                    {...register('destination.port')}
+                    {...register('destination.port', { required: 'Destination port is required' })}
+                    className={`input ${errors.destination?.port ? 'border-red-300' : ''}`}
+                    placeholder="Port or airport name"
                   />
+                  {errors.destination?.port && (
+                    <p className="mt-1 text-sm text-red-600">{errors.destination.port.message}</p>
+                  )}
                 </div>
                 
                 <div className="md:col-span-2">
@@ -628,9 +407,9 @@ function ShipmentCreation() {
                   </label>
                   <input
                     type="text"
-                    className="input"
-                    placeholder="Enter complete address"
-                    {...register('destination.address', { required: 'Address is required' })}
+                    {...register('destination.address', { required: 'Destination address is required' })}
+                    className={`input ${errors.destination?.address ? 'border-red-300' : ''}`}
+                    placeholder="Full address"
                   />
                   {errors.destination?.address && (
                     <p className="mt-1 text-sm text-red-600">{errors.destination.address.message}</p>
@@ -638,56 +417,41 @@ function ShipmentCreation() {
                 </div>
               </div>
             </div>
+            
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={goToNextStep}
+                className="btn-primary"
+              >
+                Next Step
+              </button>
+            </div>
           </div>
         );
-        
+      
       case 2:
         return (
           <div className="space-y-6">
-            <div className="bg-blue-50 p-4 rounded-lg">
-              <div className="flex">
-                <div className="flex-shrink-0">
-                  <Info className="h-5 w-5 text-blue-400" />
-                </div>
-                <div className="ml-3">
-                  <h3 className="text-sm font-medium text-blue-800">Shipment Details</h3>
-                  <div className="mt-2 text-sm text-blue-700">
-                    <p>Enter transportation details, dates, and shipping terms.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            {/* Shipment Details */}
-            <div className="card">
-              <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center">
-                <Truck className="w-5 h-5 mr-2 text-primary-600" />
-                Transportation Details
-              </h3>
+            <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+              <h2 className="text-lg font-medium text-gray-900 mb-4">Shipment Details</h2>
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Shipping Mode
                   </label>
-                  <Controller
-                    name="shipmentDetails.mode"
-                    control={control}
-                    rules={{ required: 'Shipping mode is required' }}
-                    render={({ field }) => (
-                      <Select
-                        {...field}
-                        options={shippingModes.map(mode => ({
-                          value: mode.id,
-                          label: mode.name
-                        }))}
-                        className="react-select-container"
-                        classNamePrefix="react-select"
-                        placeholder="Select mode..."
-                        isClearable
-                      />
-                    )}
-                  />
+                  <select
+                    {...register('shipmentDetails.mode', { required: 'Shipping mode is required' })}
+                    className={`input ${errors.shipmentDetails?.mode ? 'border-red-300' : ''}`}
+                  >
+                    <option value="">Select a mode...</option>
+                    {shippingModes.map(mode => (
+                      <option key={mode.id} value={mode.name}>
+                        {mode.name}
+                      </option>
+                    ))}
+                  </select>
                   {errors.shipmentDetails?.mode && (
                     <p className="mt-1 text-sm text-red-600">{errors.shipmentDetails.mode.message}</p>
                   )}
@@ -695,13 +459,13 @@ function ShipmentCreation() {
                 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Carrier / Freight Forwarder
+                    Carrier
                   </label>
                   <input
                     type="text"
-                    className="input"
-                    placeholder="Enter carrier name"
                     {...register('shipmentDetails.carrier', { required: 'Carrier is required' })}
+                    className={`input ${errors.shipmentDetails?.carrier ? 'border-red-300' : ''}`}
+                    placeholder="Carrier name"
                   />
                   {errors.shipmentDetails?.carrier && (
                     <p className="mt-1 text-sm text-red-600">{errors.shipmentDetails.carrier.message}</p>
@@ -712,24 +476,17 @@ function ShipmentCreation() {
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Incoterm
                   </label>
-                  <Controller
-                    name="shipmentDetails.incoterm"
-                    control={control}
-                    rules={{ required: 'Incoterm is required' }}
-                    render={({ field }) => (
-                      <Select
-                        {...field}
-                        options={incoterms.map(incoterm => ({
-                          value: incoterm.code,
-                          label: `${incoterm.code} - ${incoterm.name}`
-                        }))}
-                        className="react-select-container"
-                        classNamePrefix="react-select"
-                        placeholder="Select incoterm..."
-                        isClearable
-                      />
-                    )}
-                  />
+                  <select
+                    {...register('shipmentDetails.incoterm', { required: 'Incoterm is required' })}
+                    className={`input ${errors.shipmentDetails?.incoterm ? 'border-red-300' : ''}`}
+                  >
+                    <option value="">Select an incoterm...</option>
+                    {incoterms.map(incoterm => (
+                      <option key={incoterm.code} value={incoterm.code}>
+                        {incoterm.code} - {incoterm.name}
+                      </option>
+                    ))}
+                  </select>
                   {errors.shipmentDetails?.incoterm && (
                     <p className="mt-1 text-sm text-red-600">{errors.shipmentDetails.incoterm.message}</p>
                   )}
@@ -737,12 +494,12 @@ function ShipmentCreation() {
                 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Estimated Departure Date
+                    Estimated Departure
                   </label>
                   <input
-                    type="date"
-                    className="input"
+                    type="datetime-local"
                     {...register('shipmentDetails.estimatedDeparture', { required: 'Departure date is required' })}
+                    className={`input ${errors.shipmentDetails?.estimatedDeparture ? 'border-red-300' : ''}`}
                   />
                   {errors.shipmentDetails?.estimatedDeparture && (
                     <p className="mt-1 text-sm text-red-600">{errors.shipmentDetails.estimatedDeparture.message}</p>
@@ -751,28 +508,18 @@ function ShipmentCreation() {
                 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Estimated Arrival Date
+                    Estimated Arrival
                   </label>
                   <input
-                    type="date"
-                    className="input"
+                    type="datetime-local"
                     {...register('shipmentDetails.estimatedArrival', { required: 'Arrival date is required' })}
+                    className={`input ${errors.shipmentDetails?.estimatedArrival ? 'border-red-300' : ''}`}
                   />
                   {errors.shipmentDetails?.estimatedArrival && (
                     <p className="mt-1 text-sm text-red-600">{errors.shipmentDetails.estimatedArrival.message}</p>
                   )}
                 </div>
-              </div>
-            </div>
-            
-            {/* Weight and Volume */}
-            <div className="card">
-              <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center">
-                <Scale className="w-5 h-5 mr-2 text-primary-600" />
-                Weight and Volume
-              </h3>
-              
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Total Weight
@@ -780,18 +527,15 @@ function ShipmentCreation() {
                   <div className="flex">
                     <input
                       type="number"
-                      className="input rounded-r-none"
-                      placeholder="Enter weight"
                       step="0.01"
                       min="0"
-                      {...register('shipmentDetails.totalWeight', { 
-                        required: 'Weight is required',
-                        min: { value: 0, message: 'Weight must be positive' }
-                      })}
+                      {...register('shipmentDetails.totalWeight', { required: 'Weight is required' })}
+                      className={`input rounded-r-none ${errors.shipmentDetails?.totalWeight ? 'border-red-300' : ''}`}
+                      placeholder="0.00"
                     />
                     <select
-                      className="input rounded-l-none border-l-0 bg-gray-50"
                       {...register('shipmentDetails.weightUnit')}
+                      className="input rounded-l-none border-l-0 bg-gray-50"
                     >
                       <option value="kg">kg</option>
                       <option value="lb">lb</option>
@@ -809,57 +553,66 @@ function ShipmentCreation() {
                   <div className="flex">
                     <input
                       type="number"
-                      className="input rounded-r-none"
-                      placeholder="Enter volume"
                       step="0.01"
                       min="0"
-                      {...register('shipmentDetails.totalVolume', { 
-                        required: 'Volume is required',
-                        min: { value: 0, message: 'Volume must be positive' }
-                      })}
+                      {...register('shipmentDetails.totalVolume')}
+                      className="input rounded-r-none"
+                      placeholder="0.00"
                     />
                     <select
-                      className="input rounded-l-none border-l-0 bg-gray-50"
                       {...register('shipmentDetails.volumeUnit')}
+                      className="input rounded-l-none border-l-0 bg-gray-50"
                     >
                       <option value="cbm">CBM</option>
                       <option value="cft">CFT</option>
                     </select>
                   </div>
-                  {errors.shipmentDetails?.totalVolume && (
-                    <p className="mt-1 text-sm text-red-600">{errors.shipmentDetails.totalVolume.message}</p>
-                  )}
                 </div>
-                
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Container Type
-                  </label>
-                  <input
-                    type="text"
-                    className="input"
-                    placeholder="e.g., 40ft High Cube"
-                    {...register('shipmentDetails.containerType')}
-                  />
+              </div>
+              
+              {/* Container/Pallet Information (conditional based on mode) */}
+              {selectedMode === 'Ocean' && (
+                <div className="mt-6 pt-6 border-t border-gray-200">
+                  <h3 className="text-md font-medium text-gray-900 mb-4">Container Information</h3>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Container Type
+                      </label>
+                      <select
+                        {...register('shipmentDetails.containerType')}
+                        className="input"
+                      >
+                        <option value="">Select container type...</option>
+                        <option value="20ft Standard">20ft Standard</option>
+                        <option value="40ft Standard">40ft Standard</option>
+                        <option value="40ft High Cube">40ft High Cube</option>
+                        <option value="45ft High Cube">45ft High Cube</option>
+                        <option value="Reefer">Reefer</option>
+                        <option value="Open Top">Open Top</option>
+                        <option value="Flat Rack">Flat Rack</option>
+                      </select>
+                    </div>
+                    
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Container Count
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        {...register('shipmentDetails.containerCount', { valueAsNumber: true })}
+                        className="input"
+                        placeholder="0"
+                      />
+                    </div>
+                  </div>
                 </div>
-                
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Container Count
-                  </label>
-                  <input
-                    type="number"
-                    className="input"
-                    placeholder="Number of containers"
-                    min="0"
-                    {...register('shipmentDetails.containerCount', { 
-                      min: { value: 0, message: 'Count must be positive' }
-                    })}
-                  />
-                  {errors.shipmentDetails?.containerCount && (
-                    <p className="mt-1 text-sm text-red-600">{errors.shipmentDetails.containerCount.message}</p>
-                  )}
-                </div>
+              )}
+              
+              <div className="mt-6 pt-6 border-t border-gray-200">
+                <h3 className="text-md font-medium text-gray-900 mb-4">Pallet Information</h3>
                 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -867,774 +620,375 @@ function ShipmentCreation() {
                   </label>
                   <input
                     type="number"
-                    className="input"
-                    placeholder="Number of pallets"
                     min="0"
-                    {...register('shipmentDetails.palletCount', { 
-                      min: { value: 0, message: 'Count must be positive' }
-                    })}
+                    {...register('shipmentDetails.palletCount', { valueAsNumber: true })}
+                    className="input max-w-xs"
+                    placeholder="0"
                   />
-                  {errors.shipmentDetails?.palletCount && (
-                    <p className="mt-1 text-sm text-red-600">{errors.shipmentDetails.palletCount.message}</p>
-                  )}
                 </div>
               </div>
             </div>
+            
+            <div className="flex justify-between">
+              <button
+                type="button"
+                onClick={goToPreviousStep}
+                className="btn-secondary"
+              >
+                Previous Step
+              </button>
+              <button
+                type="button"
+                onClick={goToNextStep}
+                className="btn-primary"
+              >
+                Next Step
+              </button>
+            </div>
           </div>
         );
-        
+      
       case 3:
         return (
           <div className="space-y-6">
-            <div className="bg-blue-50 p-4 rounded-lg">
-              <div className="flex">
-                <div className="flex-shrink-0">
-                  <Info className="h-5 w-5 text-blue-400" />
-                </div>
-                <div className="ml-3">
-                  <h3 className="text-sm font-medium text-blue-800">Shipment Items</h3>
-                  <div className="mt-2 text-sm text-blue-700">
-                    <p>Add all items included in this shipment with their details.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            {/* Items */}
-            <div className="card">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="text-lg font-medium text-gray-900 flex items-center">
-                  <Box className="w-5 h-5 mr-2 text-primary-600" />
-                  Shipment Items
-                </h3>
+            <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-lg font-medium text-gray-900">Shipment Items</h2>
                 
-                <button
-                  type="button"
-                  onClick={getAIInsights}
-                  className="btn-secondary text-sm"
-                  disabled={showAIInsights}
-                >
-                  {showAIInsights ? (
-                    aiInsights ? (
+                <div className="flex items-center space-x-3">
+                  <button
+                    type="button"
+                    onClick={getAiSuggestions}
+                    disabled={isGeneratingSuggestions || !items.some(item => item.description)}
+                    className="btn-secondary text-sm"
+                  >
+                    {isGeneratingSuggestions ? (
                       <>
-                        <Zap className="w-4 h-4 mr-2 text-primary-600" />
-                        AI Insights Available
+                        <Loader2 className="w-4 h-4 mr-1 animate-spin" />
+                        Generating...
                       </>
                     ) : (
                       <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Analyzing...
+                        <Zap className="w-4 h-4 mr-1" />
+                        Get HS Code Suggestions
                       </>
-                    )
-                  ) : (
-                    <>
-                      <Zap className="w-4 h-4 mr-2" />
-                      Get AI Insights
-                    </>
-                  )}
-                </button>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={addItem}
+                    className="btn-primary text-sm"
+                  >
+                    <Plus className="w-4 h-4 mr-1" />
+                    Add Item
+                  </button>
+                </div>
               </div>
               
-              <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Description
-                      </th>
-                      <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Quantity
-                      </th>
-                      <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Unit Value
-                      </th>
-                      <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Total Value
-                      </th>
-                      <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        HS Code
-                      </th>
-                      <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Origin
-                      </th>
-                      <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Weight
-                      </th>
-                      <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Dimensions
-                      </th>
-                      <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Actions
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
-                    {watchedItems.map((item, index) => (
-                      <tr key={index}>
-                        <td className="px-3 py-2">
-                          <input
-                            type="text"
-                            className="input py-1 px-2 text-sm"
-                            placeholder="Item description"
-                            {...register(`items.${index}.description`, { required: 'Required' })}
-                          />
-                          {errors.items?.[index]?.description && (
-                            <p className="mt-1 text-xs text-red-600">{errors.items[index].description.message}</p>
-                          )}
-                        </td>
-                        <td className="px-3 py-2">
-                          <div className="flex items-center">
-                            <input
-                              type="number"
-                              className="input py-1 px-2 text-sm w-20"
-                              placeholder="Qty"
-                              min="1"
-                              {...register(`items.${index}.quantity`, { 
-                                required: 'Required',
-                                min: { value: 1, message: 'Min 1' },
-                                onChange: () => calculateItemTotal(index)
-                              })}
-                            />
-                            <select
-                              className="input py-1 px-2 text-sm ml-1 w-20"
-                              {...register(`items.${index}.unitOfMeasure`)}
-                            >
-                              <option value="units">Units</option>
-                              <option value="kg">kg</option>
-                              <option value="boxes">Boxes</option>
-                              <option value="pallets">Pallets</option>
-                            </select>
+              {/* AI Suggestions */}
+              {showAiSuggestions && aiSuggestions && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  className="mb-6 bg-blue-50 p-4 rounded-lg border-l-4 border-primary-500"
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-md font-medium text-gray-900 flex items-center">
+                      <Zap className="w-5 h-5 mr-2 text-primary-600" />
+                      AI HS Code Suggestions
+                    </h3>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    {aiSuggestions.map((suggestion, index) => (
+                      <div key={index} className="bg-white p-3 rounded-lg border border-blue-200">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-sm font-medium text-gray-900">{suggestion.description}</span>
+                          <span className={`text-xs px-2 py-1 rounded-full ${
+                            suggestion.confidence >= 90 ? 'bg-green-100 text-green-800' :
+                            suggestion.confidence >= 70 ? 'bg-yellow-100 text-yellow-800' :
+                            'bg-red-100 text-red-800'
+                          }`}>
+                            {suggestion.confidence}% confidence
+                          </span>
+                        </div>
+                        
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-sm text-gray-600">Suggested HS Code:</p>
+                            <p className="text-sm font-medium text-gray-900">{suggestion.suggestedHsCode}</p>
                           </div>
-                          {errors.items?.[index]?.quantity && (
-                            <p className="mt-1 text-xs text-red-600">{errors.items[index].quantity.message}</p>
-                          )}
-                        </td>
-                        <td className="px-3 py-2">
-                          <div className="flex items-center">
-                            <span className="text-gray-500 mr-1">$</span>
-                            <input
-                              type="number"
-                              className="input py-1 px-2 text-sm w-24"
-                              placeholder="Unit value"
-                              step="0.01"
-                              min="0"
-                              {...register(`items.${index}.unitValue`, { 
-                                required: 'Required',
-                                min: { value: 0, message: 'Min 0' },
-                                onChange: () => calculateItemTotal(index)
-                              })}
-                            />
-                          </div>
-                          {errors.items?.[index]?.unitValue && (
-                            <p className="mt-1 text-xs text-red-600">{errors.items[index].unitValue.message}</p>
-                          )}
-                        </td>
-                        <td className="px-3 py-2">
-                          <div className="flex items-center">
-                            <span className="text-gray-500 mr-1">$</span>
-                            <input
-                              type="number"
-                              className="input py-1 px-2 text-sm w-24 bg-gray-50"
-                              placeholder="Total value"
-                              readOnly
-                              {...register(`items.${index}.totalValue`)}
-                            />
-                          </div>
-                        </td>
-                        <td className="px-3 py-2">
-                          <div className="relative">
-                            <input
-                              type="text"
-                              className="input py-1 px-2 text-sm w-32"
-                              placeholder="HS code"
-                              {...register(`items.${index}.hsCode`)}
-                            />
-                            {aiInsights?.hsCodeSuggestions?.[index] && (
-                              <div className="absolute top-0 right-0 -mt-1 -mr-1">
-                                <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                  <Zap className="w-3 h-3 mr-0.5" />
-                                  AI
-                                </span>
-                              </div>
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-3 py-2">
-                          <Controller
-                            name={`items.${index}.countryOfOrigin`}
-                            control={control}
-                            render={({ field }) => (
-                              <Select
-                                {...field}
-                                options={countries.map(country => ({
-                                  value: country.code,
-                                  label: country.name
-                                }))}
-                                className="react-select-container"
-                                classNamePrefix="react-select"
-                                placeholder="Origin..."
-                                isClearable
-                                styles={{
-                                  control: (base) => ({
-                                    ...base,
-                                    minHeight: '30px',
-                                    height: '30px'
-                                  }),
-                                  valueContainer: (base) => ({
-                                    ...base,
-                                    padding: '0 8px'
-                                  }),
-                                  input: (base) => ({
-                                    ...base,
-                                    margin: '0',
-                                    padding: '0'
-                                  })
-                                }}
-                              />
-                            )}
-                          />
-                        </td>
-                        <td className="px-3 py-2">
-                          <div className="flex items-center">
-                            <input
-                              type="number"
-                              className="input py-1 px-2 text-sm w-16"
-                              placeholder="Weight"
-                              step="0.01"
-                              min="0"
-                              {...register(`items.${index}.weight`, { 
-                                min: { value: 0, message: 'Min 0' }
-                              })}
-                            />
-                            <select
-                              className="input py-1 px-2 text-sm ml-1 w-14"
-                              {...register(`items.${index}.weightUnit`)}
-                            >
-                              <option value="kg">kg</option>
-                              <option value="lb">lb</option>
-                            </select>
-                          </div>
-                          {errors.items?.[index]?.weight && (
-                            <p className="mt-1 text-xs text-red-600">{errors.items[index].weight.message}</p>
-                          )}
-                        </td>
-                        <td className="px-3 py-2">
-                          <input
-                            type="text"
-                            className="input py-1 px-2 text-sm w-28"
-                            placeholder="LxWxH cm"
-                            {...register(`items.${index}.dimensions`)}
-                          />
-                        </td>
-                        <td className="px-3 py-2">
                           <button
                             type="button"
-                            onClick={() => removeItem(index)}
-                            className="text-red-600 hover:text-red-800"
-                            disabled={watchedItems.length === 1}
+                            onClick={() => applyHsCodeSuggestion(index, suggestion.suggestedHsCode)}
+                            className="btn-primary text-xs py-1"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            Apply
                           </button>
-                        </td>
-                      </tr>
+                        </div>
+                        
+                        {suggestion.alternativeCodes.length > 0 && (
+                          <div className="mt-2 pt-2 border-t border-gray-200">
+                            <p className="text-xs text-gray-600 mb-1">Alternative codes:</p>
+                            <div className="flex flex-wrap gap-2">
+                              {suggestion.alternativeCodes.map((alt, altIndex) => (
+                                <button
+                                  key={altIndex}
+                                  type="button"
+                                  onClick={() => applyHsCodeSuggestion(index, alt.code)}
+                                  className="inline-flex items-center px-2 py-1 bg-gray-100 hover:bg-gray-200 rounded text-xs"
+                                >
+                                  {alt.code} ({alt.confidence}%)
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     ))}
-                  </tbody>
-                </table>
+                  </div>
+                  
+                  <div className="mt-3 text-sm text-blue-700">
+                    <Info className="w-4 h-4 inline mr-1" />
+                    HS codes are used by customs authorities to classify and track traded products.
+                  </div>
+                </motion.div>
+              )}
+              
+              {/* Items List */}
+              <div className="space-y-6">
+                {items.map((item, index) => (
+                  <div 
+                    key={index}
+                    className="p-4 bg-gray-50 rounded-lg border border-gray-200"
+                  >
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="text-md font-medium text-gray-900">Item {index + 1}</h3>
+                      
+                      {items.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => removeItem(index)}
+                          className="text-red-600 hover:text-red-800"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="md:col-span-2">
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Description
+                        </label>
+                        <input
+                          type="text"
+                          {...register(`items.${index}.description`, { required: 'Description is required' })}
+                          className={`input ${errors.items?.[index]?.description ? 'border-red-300' : ''}`}
+                          placeholder="Item description"
+                        />
+                        {errors.items?.[index]?.description && (
+                          <p className="mt-1 text-sm text-red-600">{errors.items[index].description.message}</p>
+                        )}
+                      </div>
+                      
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Quantity
+                        </label>
+                        <div className="flex">
+                          <input
+                            type="number"
+                            min="1"
+                            {...register(`items.${index}.quantity`, { 
+                              required: 'Quantity is required',
+                              min: { value: 1, message: 'Quantity must be at least 1' },
+                              valueAsNumber: true,
+                              onChange: () => calculateItemTotal(index)
+                            })}
+                            className={`input rounded-r-none ${errors.items?.[index]?.quantity ? 'border-red-300' : ''}`}
+                            placeholder="0"
+                          />
+                          <select
+                            {...register(`items.${index}.unitOfMeasure`)}
+                            className="input rounded-l-none border-l-0 bg-gray-50"
+                          >
+                            <option value="units">Units</option>
+                            <option value="kg">kg</option>
+                            <option value="boxes">Boxes</option>
+                            <option value="pallets">Pallets</option>
+                          </select>
+                        </div>
+                        {errors.items?.[index]?.quantity && (
+                          <p className="mt-1 text-sm text-red-600">{errors.items[index].quantity.message}</p>
+                        )}
+                      </div>
+                      
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Unit Value (USD)
+                        </label>
+                        <div className="relative">
+                          <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <span className="text-gray-500 sm:text-sm">$</span>
+                          </span>
+                          <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            {...register(`items.${index}.unitValue`, { 
+                              required: 'Unit value is required',
+                              min: { value: 0, message: 'Unit value must be at least 0' },
+                              valueAsNumber: true,
+                              onChange: () => calculateItemTotal(index)
+                            })}
+                            className={`input pl-7 ${errors.items?.[index]?.unitValue ? 'border-red-300' : ''}`}
+                            placeholder="0.00"
+                          />
+                        </div>
+                        {errors.items?.[index]?.unitValue && (
+                          <p className="mt-1 text-sm text-red-600">{errors.items[index].unitValue.message}</p>
+                        )}
+                      </div>
+                      
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Total Value (USD)
+                        </label>
+                        <div className="relative">
+                          <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <span className="text-gray-500 sm:text-sm">$</span>
+                          </span>
+                          <input
+                            type="number"
+                            step="0.01"
+                            readOnly
+                            value={calculateItemTotal(index)}
+                            className="input pl-7 bg-gray-50"
+                            placeholder="0.00"
+                          />
+                        </div>
+                      </div>
+                      
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          HS Code
+                        </label>
+                        <input
+                          type="text"
+                          {...register(`items.${index}.hsCode`)}
+                          className="input"
+                          placeholder="e.g., 8471.30.0100"
+                        />
+                      </div>
+                      
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Country of Origin
+                        </label>
+                        <select
+                          {...register(`items.${index}.countryOfOrigin`, { required: 'Country of origin is required' })}
+                          className={`input ${errors.items?.[index]?.countryOfOrigin ? 'border-red-300' : ''}`}
+                        >
+                          <option value="">Select a country...</option>
+                          {countries.map(country => (
+                            <option key={country.code} value={country.name}>
+                              {country.name}
+                            </option>
+                          ))}
+                        </select>
+                        {errors.items?.[index]?.countryOfOrigin && (
+                          <p className="mt-1 text-sm text-red-600">{errors.items[index].countryOfOrigin.message}</p>
+                        )}
+                      </div>
+                      
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Weight
+                        </label>
+                        <div className="flex">
+                          <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            {...register(`items.${index}.weight`, { 
+                              required: 'Weight is required',
+                              min: { value: 0, message: 'Weight must be at least 0' },
+                              valueAsNumber: true
+                            })}
+                            className={`input rounded-r-none ${errors.items?.[index]?.weight ? 'border-red-300' : ''}`}
+                            placeholder="0.00"
+                          />
+                          <select
+                            {...register(`items.${index}.weightUnit`)}
+                            className="input rounded-l-none border-l-0 bg-gray-50"
+                          >
+                            <option value="kg">kg</option>
+                            <option value="lb">lb</option>
+                          </select>
+                        </div>
+                        {errors.items?.[index]?.weight && (
+                          <p className="mt-1 text-sm text-red-600">{errors.items[index].weight.message}</p>
+                        )}
+                      </div>
+                      
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Dimensions
+                        </label>
+                        <input
+                          type="text"
+                          {...register(`items.${index}.dimensions`)}
+                          className="input"
+                          placeholder="e.g., 100x50x30 cm"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
               
-              <div className="mt-4 flex justify-between items-center">
+              <div className="mt-4 flex justify-center">
                 <button
                   type="button"
                   onClick={addItem}
-                  className="btn-secondary text-sm"
+                  className="btn-secondary"
                 >
                   <Plus className="w-4 h-4 mr-2" />
-                  Add Item
+                  Add Another Item
                 </button>
-                
-                <div className="text-right">
-                  <div className="text-sm text-gray-500">Total Items: {watchedItems.length}</div>
-                  <div className="text-lg font-semibold text-gray-900">
-                    Total Value: ${watchedItems.reduce((sum, item) => sum + (parseFloat(item.totalValue) || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </div>
-                </div>
               </div>
             </div>
             
-            {/* AI Insights Panel */}
-            {showAIInsights && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="card border-l-4 border-primary-500"
+            <div className="flex justify-between">
+              <button
+                type="button"
+                onClick={goToPreviousStep}
+                className="btn-secondary"
               >
-                <div className="flex justify-between items-start mb-4">
-                  <h3 className="text-lg font-medium text-gray-900 flex items-center">
-                    <Zap className="w-5 h-5 mr-2 text-primary-600" />
-                    AI Insights and Recommendations
-                  </h3>
-                  
-                  <button
-                    type="button"
-                    onClick={() => setShowAIInsights(false)}
-                    className="text-gray-400 hover:text-gray-600"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-                
-                {!aiInsights ? (
-                  <div className="flex items-center justify-center py-8">
-                    <Loader2 className="w-8 h-8 text-primary-600 animate-spin mr-3" />
-                    <p className="text-gray-600">Analyzing shipment data...</p>
-                  </div>
+                Previous Step
+              </button>
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="btn-primary"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Creating...
+                  </>
                 ) : (
-                  <div className="space-y-4">
-                    {/* HS Code Suggestions */}
-                    {aiInsights.hsCodeSuggestions?.length > 0 && (
-                      <div>
-                        <h4 className="text-sm font-medium text-gray-900 mb-2">HS Code Suggestions</h4>
-                        <div className="overflow-x-auto">
-                          <table className="min-w-full divide-y divide-gray-200">
-                            <thead className="bg-gray-50">
-                              <tr>
-                                <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                  Item Description
-                                </th>
-                                <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                  Suggested HS Code
-                                </th>
-                                <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                  Confidence
-                                </th>
-                                <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                  Action
-                                </th>
-                              </tr>
-                            </thead>
-                            <tbody className="bg-white divide-y divide-gray-200">
-                              {aiInsights.hsCodeSuggestions.map((suggestion, index) => (
-                                <tr key={index}>
-                                  <td className="px-3 py-2 text-sm text-gray-900">
-                                    {suggestion.description || watchedItems[index]?.description || `Item ${index + 1}`}
-                                  </td>
-                                  <td className="px-3 py-2 text-sm text-gray-900 font-mono">
-                                    {suggestion.suggestedHsCode}
-                                  </td>
-                                  <td className="px-3 py-2">
-                                    <div className="flex items-center">
-                                      <div className="w-full bg-gray-200 rounded-full h-1.5 mr-2">
-                                        <div 
-                                          className={`h-1.5 rounded-full ${
-                                            suggestion.confidence >= 90 ? 'bg-green-500' : 
-                                            suggestion.confidence >= 70 ? 'bg-yellow-500' : 'bg-red-500'
-                                          }`} 
-                                          style={{ width: `${suggestion.confidence}%` }}
-                                        ></div>
-                                      </div>
-                                      <span className="text-xs text-gray-500">{suggestion.confidence}%</span>
-                                    </div>
-                                  </td>
-                                  <td className="px-3 py-2">
-                                    <button
-                                      type="button"
-                                      onClick={() => setValue(`items.${index}.hsCode`, suggestion.suggestedHsCode)}
-                                      className="text-primary-600 hover:text-primary-800 text-sm font-medium"
-                                    >
-                                      Apply
-                                    </button>
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-                    )}
-                    
-                    {/* Compliance Alerts */}
-                    {aiInsights.complianceAlerts?.length > 0 && (
-                      <div>
-                        <h4 className="text-sm font-medium text-gray-900 mb-2">Compliance Alerts</h4>
-                        <div className="space-y-2">
-                          {aiInsights.complianceAlerts.map((alert, index) => (
-                            <div 
-                              key={index} 
-                              className={`p-3 rounded-lg ${
-                                alert.severity === 'High' ? 'bg-red-50 border-l-4 border-red-500' :
-                                alert.severity === 'Medium' ? 'bg-yellow-50 border-l-4 border-yellow-500' :
-                                'bg-blue-50 border-l-4 border-blue-500'
-                              }`}
-                            >
-                              <div className="flex">
-                                <div className="flex-shrink-0">
-                                  {alert.severity === 'High' ? (
-                                    <AlertCircle className="h-5 w-5 text-red-400" />
-                                  ) : alert.severity === 'Medium' ? (
-                                    <AlertCircle className="h-5 w-5 text-yellow-400" />
-                                  ) : (
-                                    <Info className="h-5 w-5 text-blue-400" />
-                                  )}
-                                </div>
-                                <div className="ml-3">
-                                  <h3 className={`text-sm font-medium ${
-                                    alert.severity === 'High' ? 'text-red-800' :
-                                    alert.severity === 'Medium' ? 'text-yellow-800' :
-                                    'text-blue-800'
-                                  }`}>
-                                    {alert.type}
-                                  </h3>
-                                  <div className={`mt-1 text-sm ${
-                                    alert.severity === 'High' ? 'text-red-700' :
-                                    alert.severity === 'Medium' ? 'text-yellow-700' :
-                                    'text-blue-700'
-                                  }`}>
-                                    <p>{alert.message}</p>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                    
-                    {/* Document Requirements */}
-                    {aiInsights.documentRequirements?.length > 0 && (
-                      <div>
-                        <h4 className="text-sm font-medium text-gray-900 mb-2">Required Documents</h4>
-                        <div className="bg-gray-50 p-3 rounded-lg">
-                          <ul className="space-y-2">
-                            {aiInsights.documentRequirements.map((doc, index) => (
-                              <li key={index} className="flex items-start">
-                                {doc.required ? (
-                                  <CheckCircle className="w-5 h-5 text-green-500 mr-2 flex-shrink-0 mt-0.5" />
-                                ) : (
-                                  <Info className="w-5 h-5 text-gray-400 mr-2 flex-shrink-0 mt-0.5" />
-                                )}
-                                <div>
-                                  <span className={`font-medium ${doc.required ? 'text-gray-900' : 'text-gray-600'}`}>
-                                    {doc.document}
-                                  </span>
-                                  {doc.notes && (
-                                    <p className="text-xs text-gray-500 mt-0.5">{doc.notes}</p>
-                                  )}
-                                </div>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
-                    )}
-                    
-                    {/* Shipping Recommendations */}
-                    {aiInsights.shippingRecommendations?.length > 0 && (
-                      <div>
-                        <h4 className="text-sm font-medium text-gray-900 mb-2">Recommendations</h4>
-                        <div className="space-y-2">
-                          {aiInsights.shippingRecommendations.map((rec, index) => (
-                            <div key={index} className="bg-green-50 p-3 rounded-lg">
-                              <div className="flex">
-                                <div className="flex-shrink-0">
-                                  <Zap className="h-5 w-5 text-green-400" />
-                                </div>
-                                <div className="ml-3">
-                                  <h3 className="text-sm font-medium text-green-800">{rec.type}</h3>
-                                  <div className="mt-1 text-sm text-green-700">
-                                    <p>{rec.recommendation}</p>
-                                    {rec.impact && (
-                                      <p className="mt-1 text-xs italic">{rec.impact}</p>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                  <>
+                    <Save className="w-4 h-4 mr-2" />
+                    Create Shipment
+                  </>
                 )}
-              </motion.div>
-            )}
-          </div>
-        );
-        
-      case 4:
-        return (
-          <div className="space-y-6">
-            <div className="bg-blue-50 p-4 rounded-lg">
-              <div className="flex">
-                <div className="flex-shrink-0">
-                  <Info className="h-5 w-5 text-blue-400" />
-                </div>
-                <div className="ml-3">
-                  <h3 className="text-sm font-medium text-blue-800">Document Upload</h3>
-                  <div className="mt-2 text-sm text-blue-700">
-                    <p>Upload shipping documents for this shipment. AI will automatically verify document contents.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            {/* Document Upload */}
-            <div className="card">
-              <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center">
-                <FileText className="w-5 h-5 mr-2 text-primary-600" />
-                Upload Documents
-              </h3>
-              
-              <div 
-                {...getRootProps()} 
-                className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
-                  isDragActive ? 'border-primary-500 bg-primary-50' : 'border-gray-300 hover:border-primary-400'
-                }`}
-              >
-                <input {...getInputProps()} />
-                <Upload className="mx-auto h-12 w-12 text-gray-400" />
-                <p className="mt-2 text-sm font-medium text-gray-900">
-                  Drag & drop files here, or click to select files
-                </p>
-                <p className="mt-1 text-xs text-gray-500">
-                  Support for PDF, JPG, PNG up to 10MB
-                </p>
-              </div>
-              
-              {/* Uploaded Documents */}
-              {uploadedDocuments.length > 0 && (
-                <div className="mt-6">
-                  <h4 className="text-sm font-medium text-gray-900 mb-3">Uploaded Documents</h4>
-                  <div className="space-y-3">
-                    {uploadedDocuments.map((doc, index) => (
-                      <div key={index} className="bg-gray-50 p-3 rounded-lg">
-                        <div className="flex items-center justify-between mb-2">
-                          <div className="flex items-center">
-                            <FileText className="w-5 h-5 text-gray-400 mr-2" />
-                            <span className="text-sm font-medium text-gray-900 truncate max-w-xs">
-                              {doc.file.name}
-                            </span>
-                          </div>
-                          <div className="flex items-center">
-                            {doc.status === 'Uploading' ? (
-                              <span className="text-xs text-blue-600 mr-2">Uploading... {doc.progress}%</span>
-                            ) : doc.status === 'Uploaded' ? (
-                              <span className="text-xs text-green-600 mr-2">Uploaded</span>
-                            ) : (
-                              <span className="text-xs text-gray-500 mr-2">{doc.status}</span>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => removeDocument(index)}
-                              className="text-red-600 hover:text-red-800"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </div>
-                        
-                        {doc.status === 'Uploading' ? (
-                          <div className="w-full bg-gray-200 rounded-full h-1.5">
-                            <div 
-                              className="bg-blue-600 h-1.5 rounded-full" 
-                              style={{ width: `${doc.progress}%` }}
-                            ></div>
-                          </div>
-                        ) : (
-                          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                            <div>
-                              <label className="block text-xs font-medium text-gray-700 mb-1">
-                                Document Type
-                              </label>
-                              <select
-                                className="input py-1 text-sm"
-                                value={doc.type}
-                                onChange={(e) => handleDocumentTypeChange(index, e.target.value)}
-                              >
-                                <option value="">Select document type...</option>
-                                {documentTypes.map(type => (
-                                  <option key={type.id} value={type.name}>
-                                    {type.name} {type.required ? '*' : ''}
-                                  </option>
-                                ))}
-                              </select>
-                            </div>
-                            <div>
-                              <label className="block text-xs font-medium text-gray-700 mb-1">
-                                Document Number
-                              </label>
-                              <input
-                                type="text"
-                                className="input py-1 text-sm"
-                                placeholder="e.g., INV-2024-1234"
-                                value={doc.number}
-                                onChange={(e) => handleDocumentNumberChange(index, e.target.value)}
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-medium text-gray-700 mb-1">
-                                Issue Date
-                              </label>
-                              <input
-                                type="date"
-                                className="input py-1 text-sm"
-                                value={doc.issueDate}
-                                onChange={(e) => handleDocumentDateChange(index, e.target.value)}
-                              />
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-              
-              {/* Required Documents Notice */}
-              {aiInsights?.documentRequirements && (
-                <div className="mt-6 bg-yellow-50 p-4 rounded-lg">
-                  <div className="flex">
-                    <div className="flex-shrink-0">
-                      <AlertCircle className="h-5 w-5 text-yellow-400" />
-                    </div>
-                    <div className="ml-3">
-                      <h3 className="text-sm font-medium text-yellow-800">Required Documents</h3>
-                      <div className="mt-2 text-sm text-yellow-700">
-                        <p>The following documents are required for this shipment:</p>
-                        <ul className="mt-1 list-disc list-inside">
-                          {aiInsights.documentRequirements
-                            .filter(doc => doc.required)
-                            .map((doc, index) => (
-                              <li key={index}>{doc.document}</li>
-                            ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-            
-            {/* Review and Submit */}
-            <div className="card">
-              <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center">
-                <CheckCircle className="w-5 h-5 mr-2 text-primary-600" />
-                Review and Submit
-              </h3>
-              
-              <div className="space-y-4">
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  <h4 className="text-sm font-medium text-gray-900 mb-2">Shipment Summary</h4>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-                    <div>
-                      <span className="text-gray-500">Supplier:</span>
-                      <p className="font-medium text-gray-900">{watch('supplier')?.label || 'Not selected'}</p>
-                    </div>
-                    <div>
-                      <span className="text-gray-500">Origin:</span>
-                      <p className="font-medium text-gray-900">
-                        {watch('origin.city')}, {watch('origin.country')?.label || 'Not selected'}
-                      </p>
-                    </div>
-                    <div>
-                      <span className="text-gray-500">Destination:</span>
-                      <p className="font-medium text-gray-900">
-                        {watch('destination.city')}, {watch('destination.country')?.label || 'Not selected'}
-                      </p>
-                    </div>
-                    <div>
-                      <span className="text-gray-500">Shipping Mode:</span>
-                      <p className="font-medium text-gray-900">{watch('shipmentDetails.mode')?.label || 'Not selected'}</p>
-                    </div>
-                    <div>
-                      <span className="text-gray-500">Carrier:</span>
-                      <p className="font-medium text-gray-900">{watch('shipmentDetails.carrier') || 'Not specified'}</p>
-                    </div>
-                    <div>
-                      <span className="text-gray-500">Incoterm:</span>
-                      <p className="font-medium text-gray-900">{watch('shipmentDetails.incoterm')?.value || 'Not selected'}</p>
-                    </div>
-                    <div>
-                      <span className="text-gray-500">Estimated Departure:</span>
-                      <p className="font-medium text-gray-900">{watch('shipmentDetails.estimatedDeparture') || 'Not specified'}</p>
-                    </div>
-                    <div>
-                      <span className="text-gray-500">Estimated Arrival:</span>
-                      <p className="font-medium text-gray-900">{watch('shipmentDetails.estimatedArrival') || 'Not specified'}</p>
-                    </div>
-                    <div>
-                      <span className="text-gray-500">Total Items:</span>
-                      <p className="font-medium text-gray-900">{watchedItems.length}</p>
-                    </div>
-                  </div>
-                </div>
-                
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  <div className="flex justify-between items-center">
-                    <h4 className="text-sm font-medium text-gray-900">Total Shipment Value</h4>
-                    <p className="text-xl font-bold text-gray-900">
-                      ${watchedItems.reduce((sum, item) => sum + (parseFloat(item.totalValue) || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </p>
-                  </div>
-                </div>
-                
-                {/* Compliance Warnings */}
-                {aiInsights?.complianceAlerts?.length > 0 && (
-                  <div className="bg-yellow-50 p-4 rounded-lg">
-                    <div className="flex">
-                      <div className="flex-shrink-0">
-                        <AlertCircle className="h-5 w-5 text-yellow-400" />
-                      </div>
-                      <div className="ml-3">
-                        <h3 className="text-sm font-medium text-yellow-800">Compliance Alerts</h3>
-                        <div className="mt-2 text-sm text-yellow-700">
-                          <ul className="list-disc list-inside">
-                            {aiInsights.complianceAlerts.map((alert, index) => (
-                              <li key={index}>{alert.message}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-                
-                {/* Document Status */}
-                <div className={`p-4 rounded-lg ${
-                  uploadedDocuments.length === 0 ? 'bg-yellow-50' : 
-                  (aiInsights?.documentRequirements?.filter(d => d.required).length || 0) <= uploadedDocuments.length ? 
-                  'bg-green-50' : 'bg-yellow-50'
-                }`}>
-                  <div className="flex">
-                    <div className="flex-shrink-0">
-                      {uploadedDocuments.length === 0 ? (
-                        <AlertCircle className="h-5 w-5 text-yellow-400" />
-                      ) : (aiInsights?.documentRequirements?.filter(d => d.required).length || 0) <= uploadedDocuments.length ? (
-                        <CheckCircle className="h-5 w-5 text-green-400" />
-                      ) : (
-                        <AlertCircle className="h-5 w-5 text-yellow-400" />
-                      )}
-                    </div>
-                    <div className="ml-3">
-                      <h3 className="text-sm font-medium text-gray-800">Document Status</h3>
-                      <div className="mt-2 text-sm">
-                        {uploadedDocuments.length === 0 ? (
-                          <p className="text-yellow-700">No documents uploaded yet. You can still create the shipment and upload documents later.</p>
-                        ) : (aiInsights?.documentRequirements?.filter(d => d.required).length || 0) <= uploadedDocuments.length ? (
-                          <p className="text-green-700">All required documents have been uploaded.</p>
-                        ) : (
-                          <p className="text-yellow-700">
-                            {aiInsights?.documentRequirements?.filter(d => d.required).length - uploadedDocuments.length} required documents still need to be uploaded.
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              </button>
             </div>
           </div>
         );
-        
+      
       default:
         return null;
     }
@@ -1642,107 +996,97 @@ function ShipmentCreation() {
   
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Create New Shipment</h1>
-        <p className="mt-2 text-gray-600">Create a new shipment and upload required documents</p>
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="flex items-center text-primary-600 hover:text-primary-800"
+          >
+            <ArrowLeft className="w-4 h-4 mr-1" />
+            <span>Back</span>
+          </button>
+          <h1 className="text-3xl font-bold text-gray-900 mt-2">Create New Shipment</h1>
+          <p className="mt-1 text-gray-600">
+            Enter shipment details to create a new shipment record
+          </p>
+        </div>
       </div>
       
       {/* Progress Steps */}
       <div className="mb-8">
         <div className="flex items-center justify-between">
-          {[
-            { number: 1, title: 'Shipment Information' },
-            { number: 2, title: 'Shipment Details' },
-            { number: 3, title: 'Items' },
-            { number: 4, title: 'Documents & Review' }
-          ].map((s) => (
-            <div key={s.number} className="flex-1 relative">
-              <div className="flex items-center">
-                <button
-                  type="button"
-                  onClick={() => setStep(s.number)}
-                  className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
-                    step > s.number ? 'bg-primary-600' : 
-                    step === s.number ? 'bg-primary-600' : 'bg-gray-200'
-                  }`}
-                >
-                  {step > s.number ? (
-                    <CheckCircle className="w-6 h-6 text-white" />
-                  ) : (
-                    <span className={`text-sm font-medium ${step === s.number ? 'text-white' : 'text-gray-500'}`}>
-                      {s.number}
-                    </span>
-                  )}
-                </button>
-                <div className={`ml-3 hidden md:block ${step === s.number ? 'font-medium' : 'font-normal'} ${
-                  step >= s.number ? 'text-gray-900' : 'text-gray-500'
-                }`}>
-                  {s.title}
-                </div>
+          <div className="flex-1 relative">
+            <div className="flex items-center">
+              <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
+                currentStep >= 1 ? 'bg-primary-600' : 'bg-gray-200'
+              }`}>
+                {currentStep > 1 ? (
+                  <CheckCircle className="w-6 h-6 text-white" />
+                ) : (
+                  <Building className={`w-5 h-5 ${currentStep >= 1 ? 'text-white' : 'text-gray-500'}`} />
+                )}
               </div>
-              
-              {s.number < 4 && (
-                <div className={`absolute top-5 left-10 w-full h-0.5 ${
-                  step > s.number ? 'bg-primary-600' : 'bg-gray-200'
-                }`}></div>
-              )}
+              <div className={`ml-3 ${currentStep === 1 ? 'font-medium' : 'font-normal'} ${
+                currentStep >= 1 ? 'text-gray-900' : 'text-gray-500'
+              }`}>
+                Supplier & Locations
+              </div>
             </div>
-          ))}
+            
+            <div className="absolute top-5 left-10 w-full h-0.5 bg-gray-200">
+              <div 
+                className="h-0.5 bg-primary-600 transition-all duration-300"
+                style={{ width: currentStep > 1 ? '100%' : '0%' }}
+              ></div>
+            </div>
+          </div>
+          
+          <div className="flex-1 relative">
+            <div className="flex items-center">
+              <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
+                currentStep >= 2 ? 'bg-primary-600' : 'bg-gray-200'
+              }`}>
+                {currentStep > 2 ? (
+                  <CheckCircle className="w-6 h-6 text-white" />
+                ) : (
+                  <Truck className={`w-5 h-5 ${currentStep >= 2 ? 'text-white' : 'text-gray-500'}`} />
+                )}
+              </div>
+              <div className={`ml-3 ${currentStep === 2 ? 'font-medium' : 'font-normal'} ${
+                currentStep >= 2 ? 'text-gray-900' : 'text-gray-500'
+              }`}>
+                Shipment Details
+              </div>
+            </div>
+            
+            <div className="absolute top-5 left-10 w-full h-0.5 bg-gray-200">
+              <div 
+                className="h-0.5 bg-primary-600 transition-all duration-300"
+                style={{ width: currentStep > 2 ? '100%' : '0%' }}
+              ></div>
+            </div>
+          </div>
+          
+          <div className="flex-1">
+            <div className="flex items-center">
+              <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
+                currentStep >= 3 ? 'bg-primary-600' : 'bg-gray-200'
+              }`}>
+                <Package className={`w-5 h-5 ${currentStep >= 3 ? 'text-white' : 'text-gray-500'}`} />
+              </div>
+              <div className={`ml-3 ${currentStep === 3 ? 'font-medium' : 'font-normal'} ${
+                currentStep >= 3 ? 'text-gray-900' : 'text-gray-500'
+              }`}>
+                Items & Completion
+              </div>
+            </div>
+          </div>
         </div>
       </div>
       
       <form onSubmit={handleSubmit(onSubmit)}>
-        {/* Step Content */}
-        <motion.div
-          key={step}
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -20 }}
-          transition={{ duration: 0.3 }}
-        >
-          {renderStepContent()}
-        </motion.div>
-        
-        {/* Navigation Buttons */}
-        <div className="mt-8 pt-5 border-t border-gray-200 flex justify-between">
-          <button
-            type="button"
-            onClick={() => setStep(step - 1)}
-            disabled={step === 1}
-            className={`btn-secondary ${step === 1 ? 'opacity-50 cursor-not-allowed' : ''}`}
-          >
-            Previous
-          </button>
-          
-          {step < 4 ? (
-            <button
-              type="button"
-              onClick={() => setStep(step + 1)}
-              className="btn-primary"
-            >
-              Next
-              <ArrowRight className="w-4 h-4 ml-2" />
-            </button>
-          ) : (
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="btn-primary"
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Creating Shipment...
-                </>
-              ) : (
-                <>
-                  <Save className="w-4 h-4 mr-2" />
-                  Create Shipment
-                </>
-              )}
-            </button>
-          )}
-        </div>
+        {renderStepContent()}
       </form>
     </div>
   );
