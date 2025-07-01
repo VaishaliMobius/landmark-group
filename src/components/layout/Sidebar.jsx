@@ -30,6 +30,7 @@ function Sidebar({ isOpen, onClose }) {
         { name: 'Goods Receipt', href: '/goods-receipt', icon: Package },
         { name: 'Invoices', href: '/invoices', icon: Receipt },
         { name: 'Approvals', href: '/approvals', icon: CheckCircle },
+        { name: 'PO Approval', href: '/purchase-order-approval', icon: CheckCircle },
         { name: '3-Way Matching', href: '/three-way-matching', icon: CheckCircle },
         { name: 'Payment Processing', href: '/payment-processing', icon: DollarSign }
       ]
