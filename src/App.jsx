@@ -35,6 +35,10 @@ import SelfServiceBI from './pages/vendor/SelfServiceBI';
 // Vendor Management Screens
 import ContractManagement from './pages/vendor/ContractManagement';
 
+// Shipment Management Screens
+import ShipmentCreation from './pages/shipment/ShipmentCreation';
+import DocumentValidation from './pages/shipment/DocumentValidation';
+
 function App() {
   const { isAuthenticated, user } = useAuthStore();
 
@@ -87,6 +91,10 @@ function App() {
           {/* Vendor Management Routes */}
           <Route path="contract-management" element={<ContractManagement />} />
           <Route path="vendor-onboarding-dashboard" element={<VendorOnboardingDashboard />} />
+          
+          {/* Shipment Management Routes */}
+          <Route path="shipment/create" element={<ShipmentCreation />} />
+          <Route path="shipment/documents/:shipmentId" element={<DocumentValidation />} />
         </Route>
       </Route>
       
