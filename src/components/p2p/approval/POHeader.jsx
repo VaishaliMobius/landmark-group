@@ -1,0 +1,36 @@
+import { getStatusBadge, getPriorityBadge } from '../../../utils/statusHelpers';
+
+function POHeader({ po, department, creator }) {
+  return (
+    <div className="flex items-center justify-between">
+      <div className="flex-1">
+        <div className="flex items-center">
+          <h3 className="text-lg font-semibold text-gray-900">{po.id}</h3>
+          <div className="ml-3">
+            {getStatusBadge(po.status)}
+          </div>
+          <div className="ml-3">
+            {getPriorityBadge(po.total)}
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-2">
+          <div className="text-sm text-gray-600">
+            <span className="font-medium">Vendor:</span> {po.vendor}
+          </div>
+          <div className="text-sm text-gray-600">
+            <span className="font-medium">Department:</span> {department}
+          </div>
+          <div className="text-sm text-gray-600">
+            <span className="font-medium">Created:</span> {new Date(po.createdAt).toLocaleDateString()} by {creator}
+          </div>
+          <div className="text-sm text-gray-600">
+            <span className="font-medium">Amount:</span> ${po.total.toLocaleString()}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default POHeader;
