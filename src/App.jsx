@@ -103,14 +103,8 @@ function App() {
           <Route path="contract-management" element={<ContractManagement />} />
           <Route path="vendor-onboarding-dashboard" element={<VendorOnboardingDashboard />} />
           
-          {/* Shipment Management Routes - Restricted to specific roles */}
-          <Route element={<ProtectedRoute allowedRoles={['Administrator', 'Procurement Manager']} />}>
-            <Route path="shipment/create" element={<ShipmentCreation />} />
-            <Route path="shipment/dashboard-customization" element={<DashboardCustomization />} />
-            <Route path="shipment/user-management" element={<UserManagement />} />
-          </Route>
-          
-          {/* Shipment Routes accessible to all procurement roles */}
+          {/* Shipment Management Routes */}
+          <Route path="shipment/create" element={<ShipmentCreation />} />
           <Route path="shipment/documents/:shipmentId" element={<DocumentValidation />} />
           <Route path="shipment/exceptions/:shipmentId" element={<ExceptionHandling />} />
           <Route path="shipment/customs/:shipmentId" element={<CustomsFiling />} />
@@ -121,7 +115,8 @@ function App() {
           <Route path="shipment/automated-exceptions" element={<AutomatedExceptionManagement />} />
           <Route path="shipment/supplier-performance" element={<SupplierPerformanceAnalysis />} />
           <Route path="shipment/automated-reporting" element={<AutomatedReporting />} />
-          <Route path="shipment/customs" element={<ShipmentDashboard />} />
+          <Route path="shipment/dashboard-customization" element={<DashboardCustomization />} />
+          <Route path="shipment/user-management" element={<UserManagement />} />
         </Route>
       </Route>
       
