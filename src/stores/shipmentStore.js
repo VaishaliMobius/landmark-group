@@ -75,7 +75,7 @@ const mockShipments = [
         number: 'INV-2024-1234',
         issueDate: '2024-06-10T10:00:00Z',
         status: 'Verified',
-        url: 'https://example.com/documents/invoice-1234.pdf',
+        url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
         aiVerified: true,
         aiNotes: 'All items and values match purchase order. HS codes validated.'
       },
@@ -85,7 +85,7 @@ const mockShipments = [
         number: 'PL-2024-1234',
         issueDate: '2024-06-10T10:30:00Z',
         status: 'Pending Review',
-        url: 'https://example.com/documents/packing-list-1234.pdf',
+        url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
         aiVerified: false,
         aiNotes: 'Item count discrepancy detected. Please verify quantities.'
       }
@@ -349,7 +349,7 @@ const mockShipments = [
         number: 'INV-2024-5678',
         issueDate: '2024-06-15T14:00:00Z',
         status: 'Verified',
-        url: 'https://example.com/documents/invoice-5678.pdf',
+        url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
         aiVerified: true,
         aiNotes: 'All items and values verified. Domestic shipment with correct tax information.'
       },
@@ -359,7 +359,7 @@ const mockShipments = [
         number: 'PL-2024-5678',
         issueDate: '2024-06-15T14:30:00Z',
         status: 'Verified',
-        url: 'https://example.com/documents/packing-list-5678.pdf',
+        url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
         aiVerified: true,
         aiNotes: 'Packing list matches commercial invoice. All items accounted for.'
       },
@@ -369,7 +369,7 @@ const mockShipments = [
         number: 'BOL-2024-9012',
         issueDate: '2024-06-15T15:00:00Z',
         status: 'Verified',
-        url: 'https://example.com/documents/bol-9012.pdf',
+        url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
         aiVerified: true,
         aiNotes: 'Bill of lading information matches shipment details.'
       }
