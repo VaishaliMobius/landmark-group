@@ -34,7 +34,8 @@ import {
   DollarSign,
   Zap,
   Search,
-  Plus
+  Plus,
+  Loader2
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import useShipmentStore from '../../stores/shipmentStore';
