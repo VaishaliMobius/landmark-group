@@ -35,6 +35,21 @@ import SelfServiceBI from './pages/vendor/SelfServiceBI';
 // Vendor Management Screens
 import ContractManagement from './pages/vendor/ContractManagement';
 
+// Shipment Management Screens
+import ShipmentCreation from './pages/shipment/ShipmentCreation';
+import DocumentValidation from './pages/shipment/DocumentValidation';
+import ExceptionHandling from './pages/shipment/ExceptionHandling';
+import CustomsFiling from './pages/shipment/CustomsFiling';
+import ShipmentTracking from './pages/shipment/ShipmentTracking';
+import ShipmentDashboard from './pages/shipment/ShipmentDashboard';
+import DocumentManagement from './pages/shipment/DocumentManagement';
+import ShipmentDetails from './pages/shipment/ShipmentDetails';
+import AutomatedExceptionManagement from './pages/shipment/AutomatedExceptionManagement';
+import SupplierPerformanceAnalysis from './pages/shipment/SupplierPerformanceAnalysis';
+import AutomatedReporting from './pages/shipment/AutomatedReporting';
+import DashboardCustomization from './pages/shipment/DashboardCustomization';
+import UserManagement from './pages/shipment/UserManagement';
+
 function App() {
   const { isAuthenticated, user } = useAuthStore();
 
@@ -87,6 +102,21 @@ function App() {
           {/* Vendor Management Routes */}
           <Route path="contract-management" element={<ContractManagement />} />
           <Route path="vendor-onboarding-dashboard" element={<VendorOnboardingDashboard />} />
+          
+          {/* Shipment Management Routes */}
+          <Route path="shipment/create" element={<ShipmentCreation />} />
+          <Route path="shipment/documents/:shipmentId" element={<DocumentValidation />} />
+          <Route path="shipment/exceptions/:shipmentId" element={<ExceptionHandling />} />
+          <Route path="shipment/customs/:shipmentId" element={<CustomsFiling />} />
+          <Route path="shipment/tracking/:shipmentId" element={<ShipmentTracking />} />
+          <Route path="shipment/dashboard" element={<ShipmentDashboard />} />
+          <Route path="shipment/documents" element={<DocumentManagement />} />
+          <Route path="shipment/details/:shipmentId" element={<ShipmentDetails />} />
+          <Route path="shipment/automated-exceptions" element={<AutomatedExceptionManagement />} />
+          <Route path="shipment/supplier-performance" element={<SupplierPerformanceAnalysis />} />
+          <Route path="shipment/automated-reporting" element={<AutomatedReporting />} />
+          <Route path="shipment/dashboard-customization" element={<DashboardCustomization />} />
+          <Route path="shipment/user-management" element={<UserManagement />} />
         </Route>
       </Route>
       
