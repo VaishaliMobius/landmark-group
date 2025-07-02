@@ -49,6 +49,7 @@ import SupplierPerformanceAnalysis from './pages/shipment/SupplierPerformanceAna
 import AutomatedReporting from './pages/shipment/AutomatedReporting';
 import DashboardCustomization from './pages/shipment/DashboardCustomization';
 import UserManagement from './pages/shipment/UserManagement';
+import CustomsManagement from './pages/shipment/CustomsManagement';
 
 function App() {
   const { isAuthenticated, user } = useAuthStore();
@@ -117,6 +118,7 @@ function App() {
           <Route path="shipment/automated-reporting" element={<AutomatedReporting />} />
           <Route path="shipment/dashboard-customization" element={<DashboardCustomization />} />
           <Route path="shipment/user-management" element={<UserManagement />} />
+          <Route path="shipment/customs" element={<CustomsManagement />} />
         </Route>
       </Route>
       
