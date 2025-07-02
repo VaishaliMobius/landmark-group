@@ -22,7 +22,9 @@ import {
   Building,
   FileText,
   MessageSquare,
-  Send
+  Send,
+  Plus,
+  X
 } from 'lucide-react';
 import useShipmentStore from '../../stores/shipmentStore';
 
