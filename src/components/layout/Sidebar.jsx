@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { NavLink, useLocation } from 'react-router-dom';
-import { LayoutDashboard, FileText, ShoppingCart, Users, Receipt, CheckCircle, BarChart3, Settings, Building2, X, User, CreditCard, TrendingUp, UserPlus, Package, DollarSign, Zap, LineChart, PieChart, MessageSquare, Contact as FileContract, ChevronUp, ChevronDown } from 'lucide-react';
+import { LayoutDashboard, FileText, ShoppingCart, Users, Receipt, CheckCircle, BarChart3, Settings, Building2, X, User, CreditCard, TrendingUp, UserPlus, Package, DollarSign, Zap, LineChart, PieChart, MessageSquare, Contact as FileContract, ChevronUp, ChevronDown, Truck, FileSearch, AlertTriangle, Globe, Activity } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 
 function Sidebar({ isOpen, onClose }) {
@@ -9,6 +9,7 @@ function Sidebar({ isOpen, onClose }) {
   const { user } = useAuthStore();
   
   const isVendor = user?.role === 'Vendor';
+  const isProcurementManager = user?.role === 'Procurement Manager' || user?.role === 'Administrator';
 
   const adminNavigation = [
     { name: 'Dashboard', href: '/', icon: LayoutDashboard },
@@ -33,6 +34,21 @@ function Sidebar({ isOpen, onClose }) {
         { name: 'PO Approval', href: '/purchase-order-approval', icon: CheckCircle },
         { name: '3-Way Matching', href: '/three-way-matching', icon: CheckCircle },
         { name: 'Payment Processing', href: '/payment-processing', icon: DollarSign }
+      ]
+    },
+    { 
+      name: 'Shipment Management', 
+      icon: Truck,
+      children: [
+        { name: 'Shipment Dashboard', href: '/shipment/dashboard', icon: LayoutDashboard },
+        { name: 'Create Shipment', href: '/shipment/create', icon: Package, adminOnly: true },
+        { name: 'Document Management', href: '/shipment/documents', icon: FileSearch },
+        { name: 'Exception Management', href: '/shipment/automated-exceptions', icon: AlertTriangle },
+        { name: 'Supplier Performance', href: '/shipment/supplier-performance', icon: TrendingUp },
+        { name: 'Customs Management', href: '/shipment/customs', icon: Globe },
+        { name: 'Automated Reporting', href: '/shipment/automated-reporting', icon: Activity },
+        { name: 'Dashboard Customization', href: '/shipment/dashboard-customization', icon: Settings, adminOnly: true },
+        { name: 'User Management', href: '/shipment/user-management', icon: Users, adminOnly: true }
       ]
     },
     { 
@@ -75,6 +91,13 @@ function Sidebar({ isOpen, onClose }) {
     }));
   };
 
+  // Filter out admin-only items for non-admin users
+  const filterNavItems = (items) => {
+    if (isProcurementManager) return items;
+    
+    return items.filter(item => !item.adminOnly);
+  };
+
   return (
     <>
       {/* Desktop Sidebar */}
@@ -98,8 +121,17 @@ function Sidebar({ isOpen, onClose }) {
               <nav className="h-full px-2 pb-4 mt-4 space-y-1 overflow-y-auto scrollbar-hide">
                 {navigation.map((item) => {
                   const hasChildren = item.children && item.children.length > 0;
+                  const filteredChildren = hasChildren ? filterNavItems(item.children) : [];
+                  const hasAccessibleChildren = filteredChildren.length > 0;
+                  
+                  // Skip items with no accessible children
+                  if (hasChildren && !hasAccessibleChildren) return null;
+                  
+                  // Skip admin-only items for non-admin users
+                  if (item.adminOnly && !isProcurementManager) return null;
+                  
                   const isActive = hasChildren 
-                    ? item.children.some(child => location.pathname === child.href || location.pathname.startsWith(child.href))
+                    ? filteredChildren.some(child => location.pathname === child.href || location.pathname.startsWith(child.href))
                     : location.pathname === item.href || (item.href !== '/' && item.href !== '/vendor-dashboard' && location.pathname.startsWith(item.href));
                   
                   return hasChildren ? (
@@ -134,7 +166,7 @@ function Sidebar({ isOpen, onClose }) {
                             transition={{ duration: 0.2 }}
                             className="ml-8 mt-1 space-y-1"
                           >
-                            {item.children.map(child => {
+                            {filteredChildren.map(child => {
                               const childIsActive = location.pathname === child.href || 
                                                   (child.href !== '/' && child.href !== '/vendor-dashboard' && location.pathname.startsWith(child.href));
                               
@@ -228,8 +260,17 @@ function Sidebar({ isOpen, onClose }) {
                 <nav className="h-full px-2 py-4 space-y-1 overflow-y-auto scrollbar-hide">
                   {navigation.map((item) => {
                     const hasChildren = item.children && item.children.length > 0;
+                    const filteredChildren = hasChildren ? filterNavItems(item.children) : [];
+                    const hasAccessibleChildren = filteredChildren.length > 0;
+                    
+                    // Skip items with no accessible children
+                    if (hasChildren && !hasAccessibleChildren) return null;
+                    
+                    // Skip admin-only items for non-admin users
+                    if (item.adminOnly && !isProcurementManager) return null;
+                    
                     const isActive = hasChildren 
-                      ? item.children.some(child => location.pathname === child.href || location.pathname.startsWith(child.href))
+                      ? filteredChildren.some(child => location.pathname === child.href || location.pathname.startsWith(child.href))
                       : location.pathname === item.href || (item.href !== '/' && item.href !== '/vendor-dashboard' && location.pathname.startsWith(item.href));
                     
                     return hasChildren ? (
@@ -264,7 +305,7 @@ function Sidebar({ isOpen, onClose }) {
                               transition={{ duration: 0.2 }}
                               className="ml-8 mt-1 space-y-1"
                             >
-                              {item.children.map(child => {
+                              {filteredChildren.map(child => {
                                 const childIsActive = location.pathname === child.href || 
                                                     (child.href !== '/' && child.href !== '/vendor-dashboard' && location.pathname.startsWith(child.href));
                                 
