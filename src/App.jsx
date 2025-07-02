@@ -121,6 +121,7 @@ function App() {
           <Route path="shipment/automated-exceptions" element={<AutomatedExceptionManagement />} />
           <Route path="shipment/supplier-performance" element={<SupplierPerformanceAnalysis />} />
           <Route path="shipment/automated-reporting" element={<AutomatedReporting />} />
+          <Route path="shipment/customs" element={<ShipmentDashboard />} />
         </Route>
       </Route>
       
