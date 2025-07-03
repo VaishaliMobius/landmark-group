@@ -21,8 +21,10 @@ import {
   ArrowRight,
   Loader2
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 function AuditLog() {
+  const navigate = useNavigate();
   const [dateRange, setDateRange] = useState('7days');
   const [userFilter, setUserFilter] = useState('all');
   const [actionFilter, setActionFilter] = useState('all');
@@ -218,6 +220,32 @@ function AuditLog() {
   const handleViewTimeline = (log) => {
     setSelectedLog(log);
     setShowTimelineModal(true);
+  };
+
+  // Navigate to entity details
+  const navigateToEntityDetails = (log) => {
+    setShowTimelineModal(false);
+    
+    // Navigate to the appropriate page based on entity type
+    switch (log.entityType) {
+      case 'PO':
+        navigate('/purchase-orders');
+        break;
+      case 'Invoice':
+        navigate('/invoices');
+        break;
+      case 'Shipment':
+        navigate('/shipment/dashboard');
+        break;
+      case 'Requisition':
+        navigate('/requisitions');
+        break;
+      case 'Exception':
+        navigate('/shipment/automated-exceptions');
+        break;
+      default:
+        navigate('/');
+    }
   };
 
   // Get unique values for filters
@@ -832,10 +860,7 @@ function AuditLog() {
                     Close
                   </button>
                   <button
-                    onClick={() => {
-                      // In a real app, this would navigate to the entity details page
-                      setShowTimelineModal(false);
-                    }}
+                    onClick={() => navigateToEntityDetails(selectedLog)}
                     className="btn-primary"
                   >
                     <Eye className="w-4 h-4 mr-2" />
