@@ -51,6 +51,9 @@ import DashboardCustomization from './pages/shipment/DashboardCustomization';
 import UserManagement from './pages/shipment/UserManagement';
 import CustomsManagement from './pages/shipment/CustomsManagement';
 
+// Audit Log
+import AuditLog from './pages/AuditLog';
+
 function App() {
   const { isAuthenticated, user } = useAuthStore();
 
@@ -88,6 +91,7 @@ function App() {
           <Route path="approvals" element={<ApprovalCenter />} />
           <Route path="reports" element={<Reports />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="audit-log" element={<AuditLog />} />
           
           {/* P2P Process Routes */}
           <Route path="three-way-matching" element={<ThreeWayMatching />} />

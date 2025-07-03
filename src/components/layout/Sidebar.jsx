@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { NavLink, useLocation } from 'react-router-dom';
-import { LayoutDashboard, FileText, ShoppingCart, Users, Receipt, CheckCircle, BarChart3, Settings, Building2, X, User, CreditCard, TrendingUp, UserPlus, Package, DollarSign, Zap, LineChart, PieChart, MessageSquare, Contact as FileContract, ChevronUp, ChevronDown, Truck, FileSearch, AlertTriangle, Globe, Activity } from 'lucide-react';
+import { LayoutDashboard, FileText, ShoppingCart, Users, Receipt, CheckCircle, BarChart3, Settings, Building2, X, User, CreditCard, TrendingUp, UserPlus, Package, DollarSign, Zap, LineChart, PieChart, MessageSquare, Contact as FileContract, ChevronUp, ChevronDown, Truck, FileSearch, AlertTriangle, Globe, Activity, FileBarChart } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 
 function Sidebar({ isOpen, onClose }) {
@@ -61,7 +61,14 @@ function Sidebar({ isOpen, onClose }) {
       ]
     },
     { name: 'Reports', href: '/reports', icon: BarChart3 },
-    { name: 'Settings', href: '/settings', icon: Settings },
+    { 
+      name: 'Administration', 
+      icon: Settings,
+      children: [
+        { name: 'Settings', href: '/settings', icon: Settings },
+        { name: 'Audit Log', href: '/audit-log', icon: FileBarChart }
+      ]
+    },
   ];
   
   const vendorNavigation = [
