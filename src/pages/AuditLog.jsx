@@ -941,8 +941,9 @@ function AuditLog() {
 
   // Get unique values for filters
   // const userRoles = [...new Set(auditLogs.map(log => log.role))]; 
-  const actionTypes = [...new Set(auditLogs.map(log => log.action))];
-  const moduleTypes = [...new Set(auditLogs.map(log => log.entityType))];
+  // const actionTypes = [...new Set(auditLogs.map(log => log.action))];
+  // const moduleTypes = [...new Set(auditLogs.map(log => log.entityType))];
+  
 
   return (
     <div className="space-y-6">
