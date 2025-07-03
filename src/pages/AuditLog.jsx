@@ -1,19 +1,19 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { 
+import {
   X,
-  Search, 
-  Filter, 
-  Download, 
-  Calendar, 
-  Clock, 
-  CheckCircle, 
-  AlertCircle, 
-  FileText, 
-  User, 
-  Bell, 
-  Zap, 
-  BarChart3, 
+  Search,
+  Filter,
+  Download,
+  Calendar,
+  Clock,
+  CheckCircle,
+  AlertCircle,
+  FileText,
+  User,
+  Bell,
+  Zap,
+  BarChart3,
   RefreshCw,
   ChevronDown,
   ChevronUp,
@@ -54,7 +54,7 @@ function AuditLog() {
   const [alertFrequency, setAlertFrequency] = useState('daily');
   const [entityDetails, setEntityDetails] = useState(null);
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);
-  const [activeTab, setActiveTab] = useState('timeline');
+  const [activeTab, setActiveTab] = useState('details');
 
   // Mock SLA metrics
   const slaMetrics = {
@@ -102,7 +102,7 @@ function AuditLog() {
       
       // Apply search filter
       if (searchTerm) {
-        filtered = filtered.filter(log => 
+        filtered = filtered.filter(log =>
           log.user.toLowerCase().includes(searchTerm.toLowerCase()) ||
           log.entityId.toLowerCase().includes(searchTerm.toLowerCase()) ||
           log.action.toLowerCase().includes(searchTerm.toLowerCase())
@@ -234,7 +234,7 @@ function AuditLog() {
   // View timeline for an entity
   const handleViewTimeline = (log) => {
     setSelectedLog(log);
-    setActiveTab('timeline');
+    setActiveTab('details');
     setShowTimelineModal(true);
     fetchEntityDetails(log);
   };
@@ -939,11 +939,145 @@ function AuditLog() {
     }
   };
 
-  // Get unique values for filters
-  // const userRoles = [...new Set(auditLogs.map(log => log.role))]; 
-  // const actionTypes = [...new Set(auditLogs.map(log => log.action))];
-  // const moduleTypes = [...new Set(auditLogs.map(log => log.entityType))];
-  
+  // Generate mock timeline events
+  const generateTimelineEvents = (log) => {
+    // Create mock events around the selected log
+    const events = [];
+    const baseDate = new Date(log.timestamp);
+    
+    // Event 1: Creation
+    const createDate = new Date(baseDate);
+    createDate.setHours(createDate.getHours() - 8);
+    events.push({
+      id: 'event-1',
+      timestamp: createDate.toISOString(),
+      user: 'System',
+      action: 'Created',
+      details: `${log.entityType} was created in the system`
+    });
+    
+    // Event 2: Assignment
+    const assignDate = new Date(baseDate);
+    assignDate.setHours(assignDate.getHours() - 6);
+    events.push({
+      id: 'event-2',
+      timestamp: assignDate.toISOString(),
+      user: 'Sarah Wilson',
+      action: 'Assigned',
+      details: `Assigned to ${log.user} for review`
+    });
+    
+    // Event 3: Review Started
+    const reviewDate = new Date(baseDate);
+    reviewDate.setHours(reviewDate.getHours() - 4);
+    events.push({
+      id: 'event-3',
+      timestamp: reviewDate.toISOString(),
+      user: 'Mike Chen',
+      action: 'Review Started',
+      details: 'Review process started'
+    });
+    
+    // Event 4: Current Log Action
+    events.push({
+      id: 'event-4',
+      timestamp: log.timestamp,
+      user: log.user,
+      action: log.action,
+      details: log.statusChange,
+      slaBreach: log.slaBreach,
+      slaTarget: log.slaTarget,
+      actualTime: log.actualTime
+    });
+    
+    // Event 5: Notification
+    const notifyDate = new Date(baseDate);
+    notifyDate.setHours(notifyDate.getHours() + 1);
+    events.push({
+      id: 'event-5',
+      timestamp: notifyDate.toISOString(),
+      user: 'System',
+      action: 'Notification Sent',
+      details: 'Notification sent to all stakeholders'
+    });
+    
+    return events;
+  };
+
+  // Render timeline events
+  const renderTimelineEvents = () => {
+    if (!selectedLog) return null;
+    
+    const events = generateTimelineEvents(selectedLog);
+    
+    return (
+      <div className="relative">
+        <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-gray-200"></div>
+        
+        {events.map((event, index) => {
+          const isCurrent = index === 3; // The 4th event is the current log
+          
+          return (
+            <div key={event.id} className="mb-8 relative">
+              <div className="flex">
+                <div className="flex-shrink-0">
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                    isCurrent ? 'bg-primary-100' : 'bg-gray-100'
+                  }`}>
+                    {index === 0 ? (
+                      <FileText className={`w-4 h-4 ${isCurrent ? 'text-primary-600' : 'text-gray-500'}`} />
+                    ) : index === 1 ? (
+                      <User className={`w-4 h-4 ${isCurrent ? 'text-primary-600' : 'text-gray-500'}`} />
+                    ) : index === 2 ? (
+                      <Clock className={`w-4 h-4 ${isCurrent ? 'text-primary-600' : 'text-gray-500'}`} />
+                    ) : index === 3 ? (
+                      <CheckCircle className={`w-4 h-4 ${isCurrent ? 'text-primary-600' : 'text-gray-500'}`} />
+                    ) : (
+                      <Bell className={`w-4 h-4 ${isCurrent ? 'text-primary-600' : 'text-gray-500'}`} />
+                    )}
+                  </div>
+                </div>
+                
+                <div className="ml-4 flex-1">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between">
+                    <div>
+                      <h4 className={`text-base font-medium ${isCurrent ? 'text-primary-600' : 'text-gray-900'}`}>
+                        {event.action}
+                      </h4>
+                      <p className="text-sm text-gray-600">
+                        {event.user}
+                      </p>
+                    </div>
+                    
+                    <div className="mt-2 sm:mt-0">
+                      <span className="text-sm text-gray-500">
+                        {new Date(event.timestamp).toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                  
+                  <div className="mt-2 text-sm text-gray-600">
+                    {event.details}
+                  </div>
+                  
+                  {isCurrent && event.slaBreach && (
+                    <div className="mt-2 p-2 bg-red-50 rounded-md">
+                      <div className="flex">
+                        <AlertCircle className="w-4 h-4 text-red-500 mr-2" />
+                        <span className="text-sm text-red-700">
+                          SLA Breach: Took {event.actualTime} hours (Target: {event.slaTarget} hours)
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -1192,8 +1326,8 @@ function AuditLog() {
                 <FileText className="w-12 h-12 text-gray-300 mx-auto mb-4" />
                 <h3 className="text-lg font-medium text-gray-900 mb-2">No audit logs found</h3>
                 <p className="text-gray-600">
-                  {searchTerm || userFilter !== 'all' || actionFilter !== 'all' || moduleFilter !== 'all' || dateRange !== 'all' ? 
-                    'Try adjusting your filters to see more results.' : 
+                  {searchTerm || userFilter !== 'all' || actionFilter !== 'all' || moduleFilter !== 'all' || dateRange !== 'all' ?
+                    'Try adjusting your filters to see more results.' :
                     'There are no audit logs in the system yet.'}
                 </p>
               </div>
@@ -1320,8 +1454,8 @@ function AuditLog() {
                       <span className="text-sm text-gray-600">{reason.reason}</span>
                       <div className="flex items-center">
                         <div className="w-24 h-2 bg-gray-200 rounded-full mr-2">
-                          <div 
-                            className="h-2 bg-primary-600 rounded-full" 
+                          <div
+                            className="h-2 bg-primary-600 rounded-full"
                             style={{ width: `${reason.percentage}%` }}
                           ></div>
                         </div>
@@ -1364,8 +1498,8 @@ function AuditLog() {
                       </div>
                       <div className="mt-1 flex items-center">
                         <div className="w-full h-1.5 bg-gray-200 rounded-full">
-                          <div 
-                            className="h-1.5 bg-red-500 rounded-full" 
+                          <div
+                            className="h-1.5 bg-red-500 rounded-full"
                             style={{ width: `${item.probability}%` }}
                           ></div>
                         </div>
@@ -1476,88 +1610,7 @@ function AuditLog() {
                     renderEntityDetails()
                   )
                 ) : (
-                  <div className="relative">
-                    <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-gray-200"></div>
-                    
-                    {/* Generate mock timeline events */}
-                    {Array.from({ length: 5 }).map((_, index) => {
-                      // Create mock events around the selected log
-                      const date = new Date(selectedLog.timestamp);
-                      date.setHours(date.getHours() - (4 - index) * 2); // Spread events over time
-                      
-                      const isCurrent = index === 3; // Make the middle event the current one
-                      
-                      return (
-                        <div key={index} className="mb-8 relative">
-                          <div className="flex">
-                            <div className="flex-shrink-0">
-                              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                                isCurrent ? 'bg-primary-100' : 'bg-gray-100'
-                              }`}>
-                                {index === 0 ? (
-                                  <FileText className={`w-4 h-4 ${isCurrent ? 'text-primary-600' : 'text-gray-500'}`} />
-                                ) : index === 1 ? (
-                                  <User className={`w-4 h-4 ${isCurrent ? 'text-primary-600' : 'text-gray-500'}`} />
-                                ) : index === 2 ? (
-                                  <Clock className={`w-4 h-4 ${isCurrent ? 'text-primary-600' : 'text-gray-500'}`} />
-                                ) : index === 3 ? (
-                                  <CheckCircle className={`w-4 h-4 ${isCurrent ? 'text-primary-600' : 'text-gray-500'}`} />
-                                ) : (
-                                  <Bell className={`w-4 h-4 ${isCurrent ? 'text-primary-600' : 'text-gray-500'}`} />
-                                )}
-                              </div>
-                            </div>
-                            
-                            <div className="ml-4 flex-1">
-                              <div className="flex flex-col sm:flex-row sm:items-center justify-between">
-                                <div>
-                                  <h4 className={`text-base font-medium ${isCurrent ? 'text-primary-600' : 'text-gray-900'}`}>
-                                    {index === 0 ? 'Created' : 
-                                     index === 1 ? 'Assigned' : 
-                                     index === 2 ? 'Review Started' : 
-                                     index === 3 ? selectedLog.action : 
-                                     'Notification Sent'}
-                                  </h4>
-                                  <p className="text-sm text-gray-600">
-                                    {index === 0 ? 'System' : 
-                                     index === 1 ? 'Sarah Wilson' : 
-                                     index === 2 ? 'Mike Chen' : 
-                                     index === 3 ? selectedLog.user : 
-                                     'System'}
-                                  </p>
-                                </div>
-                                
-                                <div className="mt-2 sm:mt-0">
-                                  <span className="text-sm text-gray-500">
-                                    {date.toLocaleString()}
-                                  </span>
-                                </div>
-                              </div>
-                              
-                              <div className="mt-2 text-sm text-gray-600">
-                                {index === 0 ? `${selectedLog.entityType} was created in the system` : 
-                                 index === 1 ? `Assigned to ${selectedLog.user} for review` : 
-                                 index === 2 ? 'Review process started' : 
-                                 index === 3 ? `${selectedLog.statusChange}` : 
-                                 'Notification sent to all stakeholders'}
-                              </div>
-                              
-                              {isCurrent && selectedLog.slaBreach && (
-                                <div className="mt-2 p-2 bg-red-50 rounded-md">
-                                  <div className="flex">
-                                    <AlertCircle className="w-4 h-4 text-red-500 mr-2" />
-                                    <span className="text-sm text-red-700">
-                                      SLA Breach: Took {selectedLog.actualTime} hours (Target: {selectedLog.slaTarget} hours)
-                                    </span>
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+                  renderTimelineEvents()
                 )}
                 
                 {/* Action Buttons */}
