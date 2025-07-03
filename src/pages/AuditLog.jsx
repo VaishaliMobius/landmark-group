@@ -19,7 +19,19 @@ import {
   ChevronUp,
   Eye,
   ArrowRight,
-  Loader2
+  Loader2,
+  DollarSign,
+  Package,
+  Truck,
+  ShoppingCart,
+  Receipt,
+  FileBarChart,
+  Paperclip,
+  ExternalLink,
+  MapPin,
+  Phone,
+  Mail,
+  Building
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -40,6 +52,9 @@ function AuditLog() {
   const [isExporting, setIsExporting] = useState(false);
   const [slaAlertSubscription, setSlaAlertSubscription] = useState(false);
   const [alertFrequency, setAlertFrequency] = useState('daily');
+  const [entityDetails, setEntityDetails] = useState(null);
+  const [isLoadingDetails, setIsLoadingDetails] = useState(false);
+  const [activeTab, setActiveTab] = useState('timeline');
 
   // Mock SLA metrics
   const slaMetrics = {
@@ -219,7 +234,175 @@ function AuditLog() {
   // View timeline for an entity
   const handleViewTimeline = (log) => {
     setSelectedLog(log);
+    setActiveTab('timeline');
     setShowTimelineModal(true);
+    fetchEntityDetails(log);
+  };
+
+  // Fetch entity details
+  const fetchEntityDetails = (log) => {
+    setIsLoadingDetails(true);
+    setEntityDetails(null);
+    
+    // Simulate API call to fetch entity details
+    setTimeout(() => {
+      const details = generateMockEntityDetails(log);
+      setEntityDetails(details);
+      setIsLoadingDetails(false);
+    }, 1000);
+  };
+
+  // Generate mock entity details based on entity type
+  const generateMockEntityDetails = (log) => {
+    const { entityType, entityId } = log;
+    
+    // Common fields
+    const commonDetails = {
+      id: entityId,
+      createdAt: new Date(new Date(log.timestamp).getTime() - Math.random() * 86400000 * 10).toISOString(),
+      updatedAt: log.timestamp,
+      createdBy: 'Sarah Wilson',
+      status: log.statusChange.split('→')[1].trim()
+    };
+    
+    switch (entityType) {
+      case 'PO':
+        return {
+          ...commonDetails,
+          type: 'Purchase Order',
+          vendor: 'Global Electronics',
+          vendorId: 'VEN-002',
+          total: 15000 + Math.floor(Math.random() * 10000),
+          currency: 'USD',
+          paymentTerms: 'Net 30',
+          deliveryDate: new Date(new Date().getTime() + Math.random() * 86400000 * 30).toISOString(),
+          items: [
+            { name: 'Laptop Computers', quantity: 10, unitPrice: 1200, total: 12000 },
+            { name: 'Monitors', quantity: 15, unitPrice: 300, total: 4500 },
+            { name: 'Keyboards', quantity: 20, unitPrice: 50, total: 1000 }
+          ],
+          approvers: [
+            { name: 'Mike Chen', role: 'Procurement Officer', status: 'Approved', timestamp: new Date(new Date(log.timestamp).getTime() - 86400000).toISOString() },
+            { name: 'Sarah Wilson', role: 'Procurement Manager', status: 'Approved', timestamp: log.timestamp }
+          ],
+          documents: [
+            { name: 'PO_Document.pdf', type: 'Purchase Order', uploadedAt: commonDetails.createdAt },
+            { name: 'Terms_and_Conditions.pdf', type: 'Terms', uploadedAt: commonDetails.createdAt }
+          ],
+          notes: 'Standard purchase order for IT equipment. Approved within SLA timeframe.'
+        };
+      
+      case 'Invoice':
+        return {
+          ...commonDetails,
+          type: 'Invoice',
+          vendor: 'Global Electronics',
+          vendorId: 'VEN-002',
+          invoiceNumber: `INV-${Math.floor(Math.random() * 10000)}`,
+          poReference: `PO-2024-${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`,
+          amount: 12000 + Math.floor(Math.random() * 8000),
+          taxAmount: 1000 + Math.floor(Math.random() * 1000),
+          totalAmount: 13000 + Math.floor(Math.random() * 9000),
+          currency: 'USD',
+          dueDate: new Date(new Date().getTime() + Math.random() * 86400000 * 30).toISOString(),
+          items: [
+            { name: 'Laptop Computers', quantity: 10, unitPrice: 1200, total: 12000 },
+            { name: 'Monitors', quantity: 15, unitPrice: 300, total: 4500 }
+          ],
+          approvers: [
+            { name: 'Lisa Wang', role: 'Finance Manager', status: 'Approved', timestamp: log.timestamp }
+          ],
+          documents: [
+            { name: 'Invoice_Document.pdf', type: 'Invoice', uploadedAt: commonDetails.createdAt },
+            { name: 'Delivery_Receipt.pdf', type: 'Receipt', uploadedAt: new Date(new Date(commonDetails.createdAt).getTime() + 86400000).toISOString() }
+          ],
+          notes: 'Invoice matches purchase order. Approved for payment.'
+        };
+      
+      case 'Shipment':
+        return {
+          ...commonDetails,
+          type: 'Shipment',
+          referenceNumber: `REF-${Math.floor(Math.random() * 10000)}`,
+          supplier: 'Global Electronics',
+          supplierId: 'VEN-002',
+          origin: {
+            country: 'China',
+            city: 'Shenzhen',
+            port: 'Port of Shenzhen'
+          },
+          destination: {
+            country: 'United States',
+            city: 'Los Angeles',
+            port: 'Port of Los Angeles'
+          },
+          mode: 'Ocean',
+          carrier: 'Pacific Shipping Lines',
+          estimatedDeparture: new Date(new Date().getTime() - Math.random() * 86400000 * 10).toISOString(),
+          estimatedArrival: new Date(new Date().getTime() + Math.random() * 86400000 * 20).toISOString(),
+          items: [
+            { description: 'Laptop Computers', quantity: 100, value: 120000 },
+            { description: 'Tablets', quantity: 200, value: 60000 }
+          ],
+          documents: [
+            { name: 'Bill_of_Lading.pdf', type: 'Bill of Lading', uploadedAt: commonDetails.createdAt },
+            { name: 'Packing_List.pdf', type: 'Packing List', uploadedAt: commonDetails.createdAt },
+            { name: 'Commercial_Invoice.pdf', type: 'Commercial Invoice', uploadedAt: commonDetails.createdAt }
+          ],
+          events: [
+            { timestamp: new Date(new Date().getTime() - 86400000 * 5).toISOString(), event: 'Shipment Created', location: 'Shenzhen, China' },
+            { timestamp: new Date(new Date().getTime() - 86400000 * 3).toISOString(), event: 'Departed Port', location: 'Shenzhen, China' },
+            { timestamp: new Date().toISOString(), event: 'In Transit', location: 'Pacific Ocean' }
+          ],
+          notes: 'Shipment is on schedule. No exceptions reported.'
+        };
+      
+      case 'Requisition':
+        return {
+          ...commonDetails,
+          type: 'Requisition',
+          title: 'IT Equipment for New Office',
+          department: 'IT',
+          requestor: 'Mike Chen',
+          category: 'Technology',
+          totalAmount: 15000 + Math.floor(Math.random() * 10000),
+          currency: 'USD',
+          items: [
+            { name: 'Laptop Computers', quantity: 10, unitPrice: 1200, total: 12000 },
+            { name: 'Monitors', quantity: 15, unitPrice: 300, total: 4500 },
+            { name: 'Keyboards', quantity: 20, unitPrice: 50, total: 1000 }
+          ],
+          approvers: [
+            { name: 'Sarah Wilson', role: 'Procurement Manager', status: 'Approved', timestamp: log.timestamp }
+          ],
+          documents: [
+            { name: 'Requisition_Form.pdf', type: 'Requisition', uploadedAt: commonDetails.createdAt },
+            { name: 'Budget_Approval.pdf', type: 'Approval', uploadedAt: new Date(new Date(commonDetails.createdAt).getTime() + 86400000).toISOString() }
+          ],
+          notes: 'Requisition for new office equipment. Approved and converted to PO.'
+        };
+      
+      case 'Exception':
+        return {
+          ...commonDetails,
+          type: 'Exception',
+          description: 'Invoice amount discrepancy',
+          priority: 'High',
+          category: 'Financial',
+          relatedEntity: `INV-2024-${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`,
+          assignedTo: 'Lisa Wang',
+          resolution: log.status === 'Resolved' ? 'Adjusted invoice amount to match purchase order' : null,
+          resolvedAt: log.status === 'Resolved' ? log.timestamp : null,
+          documents: [
+            { name: 'Exception_Report.pdf', type: 'Report', uploadedAt: commonDetails.createdAt },
+            { name: 'Invoice_Copy.pdf', type: 'Invoice', uploadedAt: commonDetails.createdAt }
+          ],
+          notes: 'Exception raised due to invoice amount exceeding purchase order by 15%.'
+        };
+      
+      default:
+        return commonDetails;
+    }
   };
 
   // Navigate to entity details
@@ -245,6 +428,514 @@ function AuditLog() {
         break;
       default:
         navigate('/');
+    }
+  };
+
+  // Get unique values for filters
+  const userRoles = [...new Set(auditLogs.map(log => log.role))];
+  const actionTypes = [...new Set(auditLogs.map(log => log.action))];
+  const moduleTypes = [...new Set(auditLogs.map(log => log.entityType))];
+
+  // Render entity details based on type
+  const renderEntityDetails = () => {
+    if (!entityDetails) return null;
+    
+    switch (entityDetails.type) {
+      case 'Purchase Order':
+        return (
+          <div className="space-y-6">
+            <div className="bg-blue-50 p-4 rounded-lg">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm font-medium text-gray-500">PO Number</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.id}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Status</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.status}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Vendor</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.vendor}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Total Amount</p>
+                  <p className="text-base font-medium text-gray-900">${entityDetails.total.toLocaleString()}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Payment Terms</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.paymentTerms}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Delivery Date</p>
+                  <p className="text-base font-medium text-gray-900">{new Date(entityDetails.deliveryDate).toLocaleDateString()}</p>
+                </div>
+              </div>
+            </div>
+            
+            <div>
+              <h3 className="text-sm font-medium text-gray-900 mb-3">Line Items</h3>
+              <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item</th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unit Price</th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {entityDetails.items.map((item, index) => (
+                      <tr key={index}>
+                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">{item.name}</td>
+                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">{item.quantity}</td>
+                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${item.unitPrice.toLocaleString()}</td>
+                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">${item.total.toLocaleString()}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot className="bg-gray-50">
+                    <tr>
+                      <td colSpan="3" className="px-4 py-3 text-sm font-medium text-gray-900 text-right">Total:</td>
+                      <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">${entityDetails.total.toLocaleString()}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+            
+            <div>
+              <h3 className="text-sm font-medium text-gray-900 mb-3">Approval History</h3>
+              <div className="space-y-3">
+                {entityDetails.approvers.map((approver, index) => (
+                  <div key={index} className="bg-gray-50 p-3 rounded-lg">
+                    <div className="flex justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">{approver.name}</p>
+                        <p className="text-xs text-gray-500">{approver.role}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm font-medium text-green-600">{approver.status}</p>
+                        <p className="text-xs text-gray-500">{new Date(approver.timestamp).toLocaleString()}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            {entityDetails.notes && (
+              <div>
+                <h3 className="text-sm font-medium text-gray-900 mb-2">Notes</h3>
+                <div className="bg-gray-50 p-3 rounded-lg">
+                  <p className="text-sm text-gray-700">{entityDetails.notes}</p>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      
+      case 'Invoice':
+        return (
+          <div className="space-y-6">
+            <div className="bg-purple-50 p-4 rounded-lg">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Invoice Number</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.invoiceNumber}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Status</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.status}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Vendor</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.vendor}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">PO Reference</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.poReference}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Amount</p>
+                  <p className="text-base font-medium text-gray-900">${entityDetails.amount.toLocaleString()}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Due Date</p>
+                  <p className="text-base font-medium text-gray-900">{new Date(entityDetails.dueDate).toLocaleDateString()}</p>
+                </div>
+              </div>
+            </div>
+            
+            <div>
+              <h3 className="text-sm font-medium text-gray-900 mb-3">Line Items</h3>
+              <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item</th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unit Price</th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {entityDetails.items.map((item, index) => (
+                      <tr key={index}>
+                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">{item.name}</td>
+                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">{item.quantity}</td>
+                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${item.unitPrice.toLocaleString()}</td>
+                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">${item.total.toLocaleString()}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot className="bg-gray-50">
+                    <tr>
+                      <td colSpan="3" className="px-4 py-3 text-sm font-medium text-gray-900 text-right">Subtotal:</td>
+                      <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">${entityDetails.amount.toLocaleString()}</td>
+                    </tr>
+                    <tr>
+                      <td colSpan="3" className="px-4 py-3 text-sm font-medium text-gray-900 text-right">Tax:</td>
+                      <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">${entityDetails.taxAmount.toLocaleString()}</td>
+                    </tr>
+                    <tr>
+                      <td colSpan="3" className="px-4 py-3 text-sm font-medium text-gray-900 text-right">Total:</td>
+                      <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">${entityDetails.totalAmount.toLocaleString()}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+            
+            <div>
+              <h3 className="text-sm font-medium text-gray-900 mb-3">Approval History</h3>
+              <div className="space-y-3">
+                {entityDetails.approvers.map((approver, index) => (
+                  <div key={index} className="bg-gray-50 p-3 rounded-lg">
+                    <div className="flex justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">{approver.name}</p>
+                        <p className="text-xs text-gray-500">{approver.role}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm font-medium text-green-600">{approver.status}</p>
+                        <p className="text-xs text-gray-500">{new Date(approver.timestamp).toLocaleString()}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            {entityDetails.notes && (
+              <div>
+                <h3 className="text-sm font-medium text-gray-900 mb-2">Notes</h3>
+                <div className="bg-gray-50 p-3 rounded-lg">
+                  <p className="text-sm text-gray-700">{entityDetails.notes}</p>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      
+      case 'Shipment':
+        return (
+          <div className="space-y-6">
+            <div className="bg-green-50 p-4 rounded-lg">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Shipment Reference</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.referenceNumber}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Status</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.status}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Supplier</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.supplier}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Mode</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.mode}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Carrier</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.carrier}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Estimated Arrival</p>
+                  <p className="text-base font-medium text-gray-900">{new Date(entityDetails.estimatedArrival).toLocaleDateString()}</p>
+                </div>
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <h3 className="text-sm font-medium text-gray-900 mb-3">Origin</h3>
+                <div className="bg-gray-50 p-3 rounded-lg">
+                  <div className="flex items-start">
+                    <MapPin className="w-5 h-5 text-gray-400 mr-2 mt-0.5" />
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">{entityDetails.origin.port}</p>
+                      <p className="text-sm text-gray-600">{entityDetails.origin.city}, {entityDetails.origin.country}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div>
+                <h3 className="text-sm font-medium text-gray-900 mb-3">Destination</h3>
+                <div className="bg-gray-50 p-3 rounded-lg">
+                  <div className="flex items-start">
+                    <MapPin className="w-5 h-5 text-gray-400 mr-2 mt-0.5" />
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">{entityDetails.destination.port}</p>
+                      <p className="text-sm text-gray-600">{entityDetails.destination.city}, {entityDetails.destination.country}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div>
+              <h3 className="text-sm font-medium text-gray-900 mb-3">Items</h3>
+              <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Value</th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {entityDetails.items.map((item, index) => (
+                      <tr key={index}>
+                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">{item.description}</td>
+                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">{item.quantity}</td>
+                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">${item.value.toLocaleString()}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            
+            <div>
+              <h3 className="text-sm font-medium text-gray-900 mb-3">Shipment Events</h3>
+              <div className="space-y-3">
+                {entityDetails.events.map((event, index) => (
+                  <div key={index} className="bg-gray-50 p-3 rounded-lg">
+                    <div className="flex justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">{event.event}</p>
+                        <p className="text-xs text-gray-500">{event.location}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-xs text-gray-500">{new Date(event.timestamp).toLocaleString()}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            {entityDetails.notes && (
+              <div>
+                <h3 className="text-sm font-medium text-gray-900 mb-2">Notes</h3>
+                <div className="bg-gray-50 p-3 rounded-lg">
+                  <p className="text-sm text-gray-700">{entityDetails.notes}</p>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      
+      case 'Requisition':
+        return (
+          <div className="space-y-6">
+            <div className="bg-amber-50 p-4 rounded-lg">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Requisition ID</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.id}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Status</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.status}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Title</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.title}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Department</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.department}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Requestor</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.requestor}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Total Amount</p>
+                  <p className="text-base font-medium text-gray-900">${entityDetails.totalAmount.toLocaleString()}</p>
+                </div>
+              </div>
+            </div>
+            
+            <div>
+              <h3 className="text-sm font-medium text-gray-900 mb-3">Line Items</h3>
+              <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item</th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unit Price</th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {entityDetails.items.map((item, index) => (
+                      <tr key={index}>
+                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">{item.name}</td>
+                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">{item.quantity}</td>
+                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${item.unitPrice.toLocaleString()}</td>
+                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">${item.total.toLocaleString()}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot className="bg-gray-50">
+                    <tr>
+                      <td colSpan="3" className="px-4 py-3 text-sm font-medium text-gray-900 text-right">Total:</td>
+                      <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">${entityDetails.totalAmount.toLocaleString()}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+            
+            <div>
+              <h3 className="text-sm font-medium text-gray-900 mb-3">Approval History</h3>
+              <div className="space-y-3">
+                {entityDetails.approvers.map((approver, index) => (
+                  <div key={index} className="bg-gray-50 p-3 rounded-lg">
+                    <div className="flex justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">{approver.name}</p>
+                        <p className="text-xs text-gray-500">{approver.role}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm font-medium text-green-600">{approver.status}</p>
+                        <p className="text-xs text-gray-500">{new Date(approver.timestamp).toLocaleString()}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            {entityDetails.notes && (
+              <div>
+                <h3 className="text-sm font-medium text-gray-900 mb-2">Notes</h3>
+                <div className="bg-gray-50 p-3 rounded-lg">
+                  <p className="text-sm text-gray-700">{entityDetails.notes}</p>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      
+      case 'Exception':
+        return (
+          <div className="space-y-6">
+            <div className="bg-red-50 p-4 rounded-lg">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Exception ID</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.id}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Status</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.status}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Description</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.description}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Priority</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.priority}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Category</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.category}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Related Entity</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.relatedEntity}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Assigned To</p>
+                  <p className="text-base font-medium text-gray-900">{entityDetails.assignedTo}</p>
+                </div>
+                {entityDetails.resolvedAt && (
+                  <div>
+                    <p className="text-sm font-medium text-gray-500">Resolved At</p>
+                    <p className="text-base font-medium text-gray-900">{new Date(entityDetails.resolvedAt).toLocaleString()}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+            
+            {entityDetails.resolution && (
+              <div>
+                <h3 className="text-sm font-medium text-gray-900 mb-2">Resolution</h3>
+                <div className="bg-green-50 p-3 rounded-lg">
+                  <p className="text-sm text-gray-700">{entityDetails.resolution}</p>
+                </div>
+              </div>
+            )}
+            
+            <div>
+              <h3 className="text-sm font-medium text-gray-900 mb-3">Related Documents</h3>
+              <div className="space-y-3">
+                {entityDetails.documents.map((doc, index) => (
+                  <div key={index} className="bg-gray-50 p-3 rounded-lg flex justify-between items-center">
+                    <div className="flex items-center">
+                      <FileText className="w-5 h-5 text-gray-400 mr-2" />
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">{doc.name}</p>
+                        <p className="text-xs text-gray-500">{doc.type} • {new Date(doc.uploadedAt).toLocaleDateString()}</p>
+                      </div>
+                    </div>
+                    <button className="text-primary-600 hover:text-primary-800">
+                      <Download className="w-5 h-5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            {entityDetails.notes && (
+              <div>
+                <h3 className="text-sm font-medium text-gray-900 mb-2">Notes</h3>
+                <div className="bg-gray-50 p-3 rounded-lg">
+                  <p className="text-sm text-gray-700">{entityDetails.notes}</p>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      
+      default:
+        return (
+          <div className="p-4 text-center">
+            <p className="text-gray-600">No details available for this entity type.</p>
+          </div>
+        );
     }
   };
 
@@ -723,17 +1414,19 @@ function AuditLog() {
         )}
       </div>
 
-      {/* Timeline Modal */}
+      {/* Entity Details Modal */}
       {showTimelineModal && selectedLog && (
         <div className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center z-50">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-lg shadow-xl max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto"
+            className="bg-white rounded-lg shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto"
           >
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold text-gray-900">Activity Timeline for {selectedLog.entityId}</h2>
+                <h2 className="text-xl font-semibold text-gray-900">
+                  {selectedLog.entityType} Details: {selectedLog.entityId}
+                </h2>
                 <button
                   onClick={() => setShowTimelineModal(false)}
                   className="text-gray-400 hover:text-gray-600"
@@ -742,114 +1435,129 @@ function AuditLog() {
                 </button>
               </div>
               
+              {/* Tabs */}
+              <div className="mb-6 border-b border-gray-200">
+                <nav className="-mb-px flex space-x-8">
+                  <button
+                    onClick={() => setActiveTab('details')}
+                    className={`py-2 px-1 border-b-2 font-medium text-sm flex items-center ${
+                      activeTab === 'details'
+                        ? 'border-primary-500 text-primary-600'
+                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                    }`}
+                  >
+                    <Eye className="w-4 h-4 mr-2" />
+                    Entity Details
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('timeline')}
+                    className={`py-2 px-1 border-b-2 font-medium text-sm flex items-center ${
+                      activeTab === 'timeline'
+                        ? 'border-primary-500 text-primary-600'
+                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                    }`}
+                  >
+                    <Clock className="w-4 h-4 mr-2" />
+                    Activity Timeline
+                  </button>
+                </nav>
+              </div>
+              
+              {/* Tab Content */}
               <div className="space-y-6">
-                {/* Entity Details */}
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-sm font-medium text-gray-500">Entity Type</p>
-                      <p className="text-base font-medium text-gray-900">{selectedLog.entityType}</p>
+                {activeTab === 'details' ? (
+                  isLoadingDetails ? (
+                    <div className="py-12 text-center">
+                      <Loader2 className="w-8 h-8 text-primary-600 animate-spin mx-auto mb-4" />
+                      <p className="text-gray-600">Loading entity details...</p>
                     </div>
-                    <div>
-                      <p className="text-sm font-medium text-gray-500">Entity ID</p>
-                      <p className="text-base font-medium text-gray-900">{selectedLog.entityId}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-gray-500">Current Status</p>
-                      <p className="text-base font-medium text-gray-900">{selectedLog.statusChange.split('→')[1].trim()}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-gray-500">SLA Status</p>
-                      <p className={`text-base font-medium ${selectedLog.slaBreach ? 'text-red-600' : 'text-green-600'}`}>
-                        {selectedLog.slaBreach ? 'Breached' : 'Compliant'}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                
-                {/* Timeline */}
-                <div className="relative">
-                  <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-gray-200"></div>
-                  
-                  {/* Generate mock timeline events */}
-                  {Array.from({ length: 5 }).map((_, index) => {
-                    // Create mock events around the selected log
-                    const date = new Date(selectedLog.timestamp);
-                    date.setHours(date.getHours() - (4 - index) * 2); // Spread events over time
+                  ) : (
+                    renderEntityDetails()
+                  )
+                ) : (
+                  <div className="relative">
+                    <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-gray-200"></div>
                     
-                    const isCurrent = index === 3; // Make the middle event the current one
-                    
-                    return (
-                      <div key={index} className="mb-8 relative">
-                        <div className="flex">
-                          <div className="flex-shrink-0">
-                            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                              isCurrent ? 'bg-primary-100' : 'bg-gray-100'
-                            }`}>
-                              {index === 0 ? (
-                                <FileText className={`w-4 h-4 ${isCurrent ? 'text-primary-600' : 'text-gray-500'}`} />
-                              ) : index === 1 ? (
-                                <User className={`w-4 h-4 ${isCurrent ? 'text-primary-600' : 'text-gray-500'}`} />
-                              ) : index === 2 ? (
-                                <Clock className={`w-4 h-4 ${isCurrent ? 'text-primary-600' : 'text-gray-500'}`} />
-                              ) : index === 3 ? (
-                                <CheckCircle className={`w-4 h-4 ${isCurrent ? 'text-primary-600' : 'text-gray-500'}`} />
-                              ) : (
-                                <Bell className={`w-4 h-4 ${isCurrent ? 'text-primary-600' : 'text-gray-500'}`} />
-                              )}
-                            </div>
-                          </div>
-                          
-                          <div className="ml-4 flex-1">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between">
-                              <div>
-                                <h4 className={`text-base font-medium ${isCurrent ? 'text-primary-600' : 'text-gray-900'}`}>
-                                  {index === 0 ? 'Created' : 
-                                   index === 1 ? 'Assigned' : 
-                                   index === 2 ? 'Review Started' : 
-                                   index === 3 ? selectedLog.action : 
-                                   'Notification Sent'}
-                                </h4>
-                                <p className="text-sm text-gray-600">
-                                  {index === 0 ? 'System' : 
-                                   index === 1 ? 'Sarah Wilson' : 
-                                   index === 2 ? 'Mike Chen' : 
-                                   index === 3 ? selectedLog.user : 
-                                   'System'}
-                                </p>
-                              </div>
-                              
-                              <div className="mt-2 sm:mt-0">
-                                <span className="text-sm text-gray-500">
-                                  {date.toLocaleString()}
-                                </span>
+                    {/* Generate mock timeline events */}
+                    {Array.from({ length: 5 }).map((_, index) => {
+                      // Create mock events around the selected log
+                      const date = new Date(selectedLog.timestamp);
+                      date.setHours(date.getHours() - (4 - index) * 2); // Spread events over time
+                      
+                      const isCurrent = index === 3; // Make the middle event the current one
+                      
+                      return (
+                        <div key={index} className="mb-8 relative">
+                          <div className="flex">
+                            <div className="flex-shrink-0">
+                              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                                isCurrent ? 'bg-primary-100' : 'bg-gray-100'
+                              }`}>
+                                {index === 0 ? (
+                                  <FileText className={`w-4 h-4 ${isCurrent ? 'text-primary-600' : 'text-gray-500'}`} />
+                                ) : index === 1 ? (
+                                  <User className={`w-4 h-4 ${isCurrent ? 'text-primary-600' : 'text-gray-500'}`} />
+                                ) : index === 2 ? (
+                                  <Clock className={`w-4 h-4 ${isCurrent ? 'text-primary-600' : 'text-gray-500'}`} />
+                                ) : index === 3 ? (
+                                  <CheckCircle className={`w-4 h-4 ${isCurrent ? 'text-primary-600' : 'text-gray-500'}`} />
+                                ) : (
+                                  <Bell className={`w-4 h-4 ${isCurrent ? 'text-primary-600' : 'text-gray-500'}`} />
+                                )}
                               </div>
                             </div>
                             
-                            <div className="mt-2 text-sm text-gray-600">
-                              {index === 0 ? `${selectedLog.entityType} was created in the system` : 
-                               index === 1 ? `Assigned to ${selectedLog.user} for review` : 
-                               index === 2 ? 'Review process started' : 
-                               index === 3 ? `${selectedLog.statusChange}` : 
-                               'Notification sent to all stakeholders'}
-                            </div>
-                            
-                            {isCurrent && selectedLog.slaBreach && (
-                              <div className="mt-2 p-2 bg-red-50 rounded-md">
-                                <div className="flex">
-                                  <AlertCircle className="w-4 h-4 text-red-500 mr-2" />
-                                  <span className="text-sm text-red-700">
-                                    SLA Breach: Took {selectedLog.actualTime} hours (Target: {selectedLog.slaTarget} hours)
+                            <div className="ml-4 flex-1">
+                              <div className="flex flex-col sm:flex-row sm:items-center justify-between">
+                                <div>
+                                  <h4 className={`text-base font-medium ${isCurrent ? 'text-primary-600' : 'text-gray-900'}`}>
+                                    {index === 0 ? 'Created' : 
+                                     index === 1 ? 'Assigned' : 
+                                     index === 2 ? 'Review Started' : 
+                                     index === 3 ? selectedLog.action : 
+                                     'Notification Sent'}
+                                  </h4>
+                                  <p className="text-sm text-gray-600">
+                                    {index === 0 ? 'System' : 
+                                     index === 1 ? 'Sarah Wilson' : 
+                                     index === 2 ? 'Mike Chen' : 
+                                     index === 3 ? selectedLog.user : 
+                                     'System'}
+                                  </p>
+                                </div>
+                                
+                                <div className="mt-2 sm:mt-0">
+                                  <span className="text-sm text-gray-500">
+                                    {date.toLocaleString()}
                                   </span>
                                 </div>
                               </div>
-                            )}
+                              
+                              <div className="mt-2 text-sm text-gray-600">
+                                {index === 0 ? `${selectedLog.entityType} was created in the system` : 
+                                 index === 1 ? `Assigned to ${selectedLog.user} for review` : 
+                                 index === 2 ? 'Review process started' : 
+                                 index === 3 ? `${selectedLog.statusChange}` : 
+                                 'Notification sent to all stakeholders'}
+                              </div>
+                              
+                              {isCurrent && selectedLog.slaBreach && (
+                                <div className="mt-2 p-2 bg-red-50 rounded-md">
+                                  <div className="flex">
+                                    <AlertCircle className="w-4 h-4 text-red-500 mr-2" />
+                                    <span className="text-sm text-red-700">
+                                      SLA Breach: Took {selectedLog.actualTime} hours (Target: {selectedLog.slaTarget} hours)
+                                    </span>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                      );
+                    })}
+                  </div>
+                )}
                 
                 {/* Action Buttons */}
                 <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
@@ -861,10 +1569,10 @@ function AuditLog() {
                   </button>
                   <button
                     onClick={() => navigateToEntityDetails(selectedLog)}
-                    className="btn-primary"
+                    className="btn-secondary"
                   >
-                    <Eye className="w-4 h-4 mr-2" />
-                    View {selectedLog.entityType} Details
+                    <ExternalLink className="w-4 h-4 mr-2" />
+                    Open in {selectedLog.entityType} Module
                   </button>
                 </div>
               </div>
