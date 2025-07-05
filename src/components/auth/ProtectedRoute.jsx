@@ -1,7 +1,7 @@
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
 
-function ProtectedRoute({ allowedRoles = [] }) {
+function ProtectedRoute({ allowedRoles = [], element }) {
   const { isAuthenticated, user } = useAuthStore();
 
   // If not authenticated, redirect to login
@@ -21,16 +21,23 @@ function ProtectedRoute({ allowedRoles = [] }) {
 
   // If roles are specified and user's role is not included, redirect to appropriate page
   if (allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
-    // Redirect vendors to vendor dashboard
-    if (user.role === 'Vendor') {
-      return <Navigate to="/vendor-dashboard" replace />;
+    // Redirect to appropriate dashboard based on role
+    switch (user.role) {
+      case 'Vendor':
+        return <Navigate to="/vendor-dashboard" replace />;
+      case 'Procurement Officer':
+      case 'Procurement Manager':
+      case 'Administrator':
+      case 'Finance Controller':
+        return <Navigate to="/" replace />;
+      default:
+        return <Navigate to="/login" replace />;
     }
-    
-    // Redirect other roles to main dashboard
-    return <Navigate to="/" replace />;
   }
 
-  return <Outlet />;
+  // If element is provided, render it directly (for nested routes)
+  // Otherwise, render the Outlet (for parent routes)
+  return element ? element : <Outlet />;
 }
 
 export default ProtectedRoute;
