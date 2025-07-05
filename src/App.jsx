@@ -58,6 +58,8 @@ import AuditLog from './pages/AuditLog';
 import UserPermissionManagement from './pages/UserPermissionManagement';
 import RoleManagement from './pages/RoleManagement';
 import UnauthorizedPage from './pages/UnauthorizedPage';
+import DynamicDashboard from './pages/DynamicDashboard';
+
 function App() {
   const { isAuthenticated, user } = useAuthStore();
 
@@ -87,7 +89,7 @@ function App() {
       {/* Admin/Procurement Routes - Protected for admin roles only */}
       <Route element={<ProtectedRoute allowedRoles={['Administrator', 'Procurement Manager', 'Procurement Officer', 'Finance Controller']} />}>
         <Route path="/" element={<DashboardLayout />}>
-          <Route index element={<Dashboard />} />
+          <Route index element={<DynamicDashboard />} />
           <Route path="requisitions" element={<ProtectedRoute allowedRoles={['Procurement Officer']} element={<Requisitions />} />} />
           <Route path="purchase-orders" element={<ProtectedRoute allowedRoles={['Procurement Officer']} element={<PurchaseOrders />} />} />
           <Route path="vendors" element={<ProtectedRoute allowedRoles={['Procurement Officer', 'Procurement Manager']} element={<Vendors />} />} />
