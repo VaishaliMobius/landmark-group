@@ -82,7 +82,9 @@ function Sidebar({ isOpen, onClose }) {
       allowedRoles: [ROLES.ADMINISTRATOR, ROLES.FINANCE_CONTROLLER],
       children: [
         { name: 'Settings', href: '/settings', icon: Settings, allowedRoles: [ROLES.ADMINISTRATOR, ROLES.FINANCE_CONTROLLER] },
-        { name: 'Audit Log', href: '/audit-log', icon: FileBarChart, allowedRoles: [ROLES.ADMINISTRATOR, ROLES.FINANCE_CONTROLLER] }
+        { name: 'Audit Log', href: '/audit-log', icon: FileBarChart, allowedRoles: [ROLES.ADMINISTRATOR, ROLES.FINANCE_CONTROLLER] },
+        { name: 'User Permissions', href: '/user-permissions', icon: Shield, allowedRoles: [ROLES.ADMINISTRATOR] },
+        { name: 'Role Management', href: '/role-management', icon: Users, allowedRoles: [ROLES.ADMINISTRATOR] }
       ]
     },
   ];

@@ -54,6 +54,10 @@ import CustomsManagement from './pages/shipment/CustomsManagement';
 // Audit Log
 import AuditLog from './pages/AuditLog';
 
+// Permission Management
+import UserPermissionManagement from './pages/UserPermissionManagement';
+import RoleManagement from './pages/RoleManagement';
+import UnauthorizedPage from './pages/UnauthorizedPage';
 function App() {
   const { isAuthenticated, user } = useAuthStore();
 
@@ -92,6 +96,11 @@ function App() {
           <Route path="reports" element={<Reports />} />
           <Route path="settings" element={<Settings />} />
           <Route path="audit-log" element={<ProtectedRoute allowedRoles={['Administrator', 'Finance Controller']} element={<AuditLog />} />} />
+          
+          {/* Permission Management Routes */}
+          <Route path="user-permissions" element={<ProtectedRoute allowedRoles={['Administrator']} element={<UserPermissionManagement />} />} />
+          <Route path="role-management" element={<ProtectedRoute allowedRoles={['Administrator']} element={<RoleManagement />} />} />
+          <Route path="unauthorized" element={<UnauthorizedPage />} />
           
           {/* P2P Process Routes */}
           <Route path="three-way-matching" element={<ProtectedRoute allowedRoles={['Finance Controller']} element={<ThreeWayMatching />} />} />

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ACTION_PERMISSIONS } from '../constants/permissionMatrix';
+import { ACTION_PERMISSIONS, hasActionPermission } from '../constants/permissionMatrix';
 import { useAuthStore } from '../stores/authStore';
 
 /**
@@ -24,7 +24,14 @@ const PermissionButton = ({
   const { user } = useAuthStore();
   
   // Check if user has permission for the action
-  const hasPermission = user && ACTION_PERMISSIONS[action]?.includes(user.role);
+  // First check if the user has custom permissions
+  const hasPermission = user && (
+    // Check for custom user permissions if they exist
+    (user.permissions && user.permissions[action] !== undefined) 
+      ? user.permissions[action] 
+      // Fall back to role-based permissions
+      : ACTION_PERMISSIONS[action]?.includes(user.role)
+  );
   
   // If hideIfNoPermission is true and user doesn't have permission, don't render the button
   if (hideIfNoPermission && !hasPermission) {
