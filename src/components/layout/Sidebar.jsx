@@ -1,67 +1,90 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { NavLink, useLocation } from 'react-router-dom';
-import { LayoutDashboard, FileText, ShoppingCart, Users, Receipt, CheckCircle, BarChart3, Settings, Building2, X, User, CreditCard, TrendingUp, UserPlus, Package, DollarSign, Zap, LineChart, PieChart, MessageSquare, Contact as FileContract, ChevronUp, ChevronDown, Truck, FileSearch, AlertTriangle, Globe, Activity } from 'lucide-react';
+import { LayoutDashboard, FileText, ShoppingCart, Users, Receipt, CheckCircle, BarChart3, Settings, Building2, X, User, CreditCard, TrendingUp, UserPlus, Package, DollarSign, Zap, LineChart, PieChart, MessageSquare, Contact as FileContract, ChevronUp, ChevronDown, Truck, FileSearch, AlertTriangle, Globe, Activity, FileBarChart } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 
 function Sidebar({ isOpen, onClose }) {
   const location = useLocation();
   const { user } = useAuthStore();
   
-  const isVendor = user?.role === 'Vendor';
-  const isProcurementManager = user?.role === 'Procurement Manager' || user?.role === 'Administrator';
+  // Define role constants for cleaner checks
+  const ROLES = {
+    VENDOR: 'Vendor',
+    PROCUREMENT_OFFICER: 'Procurement Officer',
+    PROCUREMENT_MANAGER: 'Procurement Manager',
+    ADMINISTRATOR: 'Administrator',
+    FINANCE_CONTROLLER: 'Finance Controller'
+  };
+  
+  const isVendor = user?.role === ROLES.VENDOR;
+  const isProcurementManager = user?.role === ROLES.PROCUREMENT_MANAGER;
+  const isAdmin = user?.role === ROLES.ADMINISTRATOR;
+  const isFinanceController = user?.role === ROLES.FINANCE_CONTROLLER;
+  const isProcurementOfficer = user?.role === ROLES.PROCUREMENT_OFFICER;
 
   const adminNavigation = [
     { name: 'Dashboard', href: '/', icon: LayoutDashboard },
-    { name: 'Requisitions', href: '/requisitions', icon: FileText },
-    { name: 'Purchase Orders', href: '/purchase-orders', icon: ShoppingCart },
+    { name: 'Requisitions', href: '/requisitions', icon: FileText, allowedRoles: [ROLES.PROCUREMENT_OFFICER] },
+    { name: 'Purchase Orders', href: '/purchase-orders', icon: ShoppingCart, allowedRoles: [ROLES.PROCUREMENT_OFFICER] },
     { 
       name: 'Vendors', 
       icon: Users,
+      allowedRoles: [ROLES.PROCUREMENT_OFFICER, ROLES.PROCUREMENT_MANAGER],
       children: [
-        { name: 'Vendor Directory', href: '/vendors', icon: Users },
-        { name: 'Onboarding', href: '/vendor-onboarding-dashboard', icon: UserPlus },
-        { name: 'Contract Management', href: '/contract-management', icon: FileContract }
+        { name: 'Vendor Directory', href: '/vendors', icon: Users, allowedRoles: [ROLES.PROCUREMENT_OFFICER, ROLES.PROCUREMENT_MANAGER] },
+        { name: 'Onboarding', href: '/vendor-onboarding-dashboard', icon: UserPlus, allowedRoles: [ROLES.PROCUREMENT_MANAGER, ROLES.ADMINISTRATOR] },
+        { name: 'Contract Management', href: '/contract-management', icon: FileContract, allowedRoles: [ROLES.PROCUREMENT_OFFICER, ROLES.PROCUREMENT_MANAGER] }
       ]
     },
     { 
       name: 'Procure-to-Pay', 
       icon: Package,
       children: [
-        { name: 'Goods Receipt', href: '/goods-receipt', icon: Package },
-        { name: 'Invoices', href: '/invoices', icon: Receipt },
-        { name: 'Approvals', href: '/approvals', icon: CheckCircle },
-        { name: 'PO Approval', href: '/purchase-order-approval', icon: CheckCircle },
-        { name: '3-Way Matching', href: '/three-way-matching', icon: CheckCircle },
-        { name: 'Payment Processing', href: '/payment-processing', icon: DollarSign }
+        { name: 'Goods Receipt', href: '/goods-receipt', icon: Package, allowedRoles: [ROLES.PROCUREMENT_OFFICER] },
+        { name: 'Invoices', href: '/invoices', icon: Receipt, allowedRoles: [ROLES.FINANCE_CONTROLLER] },
+        { name: 'Approvals', href: '/approvals', icon: CheckCircle, allowedRoles: [ROLES.PROCUREMENT_MANAGER, ROLES.FINANCE_CONTROLLER] },
+        { name: 'PO Approval', href: '/purchase-order-approval', icon: CheckCircle, allowedRoles: [ROLES.PROCUREMENT_MANAGER] },
+        { name: '3-Way Matching', href: '/three-way-matching', icon: CheckCircle, allowedRoles: [ROLES.FINANCE_CONTROLLER] },
+        { name: 'Payment Processing', href: '/payment-processing', icon: DollarSign, allowedRoles: [ROLES.FINANCE_CONTROLLER] }
       ]
     },
     { 
       name: 'Shipment Management', 
       icon: Truck,
+      allowedRoles: [ROLES.ADMINISTRATOR, ROLES.PROCUREMENT_MANAGER],
       children: [
-        { name: 'Shipment Dashboard', href: '/shipment/dashboard', icon: LayoutDashboard },
-        { name: 'Create Shipment', href: '/shipment/create', icon: Package, adminOnly: true },
-        { name: 'Document Management', href: '/shipment/documents', icon: FileSearch },
-        { name: 'Exception Management', href: '/shipment/automated-exceptions', icon: AlertTriangle },
-        { name: 'Supplier Performance', href: '/shipment/supplier-performance', icon: TrendingUp },
-        { name: 'Customs Management', href: '/shipment/customs', icon: Globe },
-        { name: 'Automated Reporting', href: '/shipment/automated-reporting', icon: Activity },
-        { name: 'Dashboard Customization', href: '/shipment/dashboard-customization', icon: Settings, adminOnly: true },
-        { name: 'User Management', href: '/shipment/user-management', icon: Users, adminOnly: true }
+        { name: 'Shipment Dashboard', href: '/shipment/dashboard', icon: LayoutDashboard, allowedRoles: [ROLES.ADMINISTRATOR, ROLES.PROCUREMENT_MANAGER] },
+        { name: 'Create Shipment', href: '/shipment/create', icon: Package, allowedRoles: [ROLES.ADMINISTRATOR] },
+        { name: 'Document Management', href: '/shipment/documents', icon: FileSearch, allowedRoles: [ROLES.ADMINISTRATOR, ROLES.PROCUREMENT_MANAGER] },
+        { name: 'Exception Management', href: '/shipment/automated-exceptions', icon: AlertTriangle, allowedRoles: [ROLES.ADMINISTRATOR, ROLES.PROCUREMENT_MANAGER] },
+        { name: 'Supplier Performance', href: '/shipment/supplier-performance', icon: TrendingUp, allowedRoles: [ROLES.ADMINISTRATOR, ROLES.PROCUREMENT_MANAGER] },
+        { name: 'Customs Management', href: '/shipment/customs', icon: Globe, allowedRoles: [ROLES.ADMINISTRATOR] },
+        { name: 'Automated Reporting', href: '/shipment/automated-reporting', icon: Activity, allowedRoles: [ROLES.ADMINISTRATOR, ROLES.PROCUREMENT_MANAGER] },
+        { name: 'Dashboard Customization', href: '/shipment/dashboard-customization', icon: Settings, allowedRoles: [ROLES.ADMINISTRATOR] },
+        { name: 'User Management', href: '/shipment/user-management', icon: Users, allowedRoles: [ROLES.ADMINISTRATOR] }
       ]
     },
     { 
       name: 'Analytics', 
       icon: BarChart3,
+      allowedRoles: [ROLES.PROCUREMENT_MANAGER, ROLES.ADMINISTRATOR],
       children: [
-        { name: 'Executive Dashboard', href: '/executive-dashboard', icon: PieChart },
-        { name: 'Predictive Analytics', href: '/predictive-analytics', icon: LineChart },
-        { name: 'Self-Service BI', href: '/self-service-bi', icon: Zap }
+        { name: 'Executive Dashboard', href: '/executive-dashboard', icon: PieChart, allowedRoles: [ROLES.PROCUREMENT_MANAGER, ROLES.ADMINISTRATOR] },
+        { name: 'Predictive Analytics', href: '/predictive-analytics', icon: LineChart, allowedRoles: [ROLES.PROCUREMENT_MANAGER] },
+        { name: 'Self-Service BI', href: '/self-service-bi', icon: Zap, allowedRoles: [ROLES.PROCUREMENT_MANAGER] }
       ]
     },
-    { name: 'Reports', href: '/reports', icon: BarChart3 },
-    { name: 'Settings', href: '/settings', icon: Settings },
+    { name: 'Reports', href: '/reports', icon: BarChart3, allowedRoles: [ROLES.PROCUREMENT_OFFICER, ROLES.PROCUREMENT_MANAGER, ROLES.ADMINISTRATOR, ROLES.FINANCE_CONTROLLER] },
+    { 
+      name: 'Administration', 
+      icon: Settings,
+      allowedRoles: [ROLES.ADMINISTRATOR, ROLES.FINANCE_CONTROLLER],
+      children: [
+        { name: 'Settings', href: '/settings', icon: Settings, allowedRoles: [ROLES.ADMINISTRATOR, ROLES.FINANCE_CONTROLLER] },
+        { name: 'Audit Log', href: '/audit-log', icon: FileBarChart, allowedRoles: [ROLES.ADMINISTRATOR, ROLES.FINANCE_CONTROLLER] }
+      ]
+    },
   ];
   
   const vendorNavigation = [
@@ -91,11 +114,15 @@ function Sidebar({ isOpen, onClose }) {
     }));
   };
 
-  // Filter out admin-only items for non-admin users
+  // Filter navigation items based on user role
   const filterNavItems = (items) => {
-    if (isProcurementManager) return items;
-    
-    return items.filter(item => !item.adminOnly);
+    return items.filter(item => {
+      // If no allowedRoles specified, show to everyone
+      if (!item.allowedRoles || item.allowedRoles.length === 0) return true;
+      
+      // Otherwise, check if user's role is in the allowedRoles
+      return item.allowedRoles.includes(user?.role);
+    });
   };
 
   return (
