@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { 
   Plus, 
@@ -20,28 +21,16 @@ import {
   X
 } from 'lucide-react';
 import { useProcurementStore } from '../stores/procurementStore';
+import ScrollToTop from '../components/ui/ScrollToTop';
 
 function PurchaseOrders() {
   const { purchaseOrders, vendors, addPurchaseOrder, updatePurchaseOrder, deletePurchaseOrder, exportData } = useProcurementStore();
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedPO, setSelectedPO] = useState(null);
   const [showPOModal, setShowPOModal] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
-  
-  // New PO form state
-  const [newPO, setNewPO] = useState({
-    vendor: '',
-    vendorId: '',
-    total: '',
-    paymentTerms: 'Net 30',
-    deliveryDate: '',
-    items: [{ name: '', quantity: 1, unitPrice: 0, total: 0 }]
-  });
-  
-  const [formErrors, setFormErrors] = useState({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const filteredPurchaseOrders = purchaseOrders.filter(po => {
     const matchesSearch = po.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -70,114 +59,6 @@ function PurchaseOrders() {
     }
   };
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setNewPO(prev => ({ ...prev, [name]: value }));
-    
-    // If vendor is selected, set vendorId and payment terms
-    if (name === 'vendor') {
-      const selectedVendor = vendors.find(v => v.name === value);
-      setNewPO(prev => ({ 
-        ...prev, 
-        vendor: value,
-        vendorId: selectedVendor ? selectedVendor.id : '',
-        paymentTerms: selectedVendor ? selectedVendor.paymentTerms : 'Net 30'
-      }));
-    }
-    
-    // Clear error when field is edited
-    if (formErrors[name]) {
-      setFormErrors(prev => ({ ...prev, [name]: null }));
-    }
-  };
-
-  const handleItemChange = (index, field, value) => {
-    const updatedItems = [...newPO.items];
-    updatedItems[index] = { ...updatedItems[index], [field]: value };
-    
-    // Calculate total for this item
-    if (field === 'quantity' || field === 'unitPrice') {
-      const quantity = field === 'quantity' ? parseFloat(value) || 0 : updatedItems[index].quantity;
-      const unitPrice = field === 'unitPrice' ? parseFloat(value) || 0 : updatedItems[index].unitPrice;
-      updatedItems[index].total = quantity * unitPrice;
-    }
-    
-    setNewPO(prev => ({ ...prev, items: updatedItems }));
-  };
-
-  const addItem = () => {
-    setNewPO(prev => ({
-      ...prev,
-      items: [...prev.items, { name: '', quantity: 1, unitPrice: 0, total: 0 }]
-    }));
-  };
-
-  const removeItem = (index) => {
-    if (newPO.items.length > 1) {
-      setNewPO(prev => ({
-        ...prev,
-        items: prev.items.filter((_, i) => i !== index)
-      }));
-    }
-  };
-
-  const calculateTotal = () => {
-    return newPO.items.reduce((sum, item) => sum + (item.total || 0), 0);
-  };
-
-  const validateForm = () => {
-    const errors = {};
-    
-    if (!newPO.vendor) errors.vendor = 'Vendor is required';
-    if (!newPO.deliveryDate) errors.deliveryDate = 'Delivery date is required';
-    
-    // Validate items
-    const hasValidItems = newPO.items.some(item => 
-      item.name.trim() && item.quantity > 0 && item.unitPrice > 0
-    );
-    if (!hasValidItems) {
-      errors.items = 'At least one valid item is required';
-    }
-    
-    setFormErrors(errors);
-    return Object.keys(errors).length === 0;
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    
-    if (!validateForm()) return;
-    
-    setIsSubmitting(true);
-    
-    const totalAmount = calculateTotal();
-    
-    const poData = {
-      ...newPO,
-      total: totalAmount,
-      status: 'pending',
-      createdAt: new Date().toISOString()
-    };
-    
-    // Simulate API call
-    setTimeout(() => {
-      addPurchaseOrder(poData);
-      setIsSubmitting(false);
-      setShowCreateModal(false);
-      
-      // Reset form
-      setNewPO({
-        vendor: '',
-        vendorId: '',
-        total: '',
-        paymentTerms: 'Net 30',
-        deliveryDate: '',
-        items: [{ name: '', quantity: 1, unitPrice: 0, total: 0 }]
-      });
-      setFormErrors({});
-    }, 1000);
-  };
-
   const handleDelete = (id) => {
     if (window.confirm('Are you sure you want to delete this purchase order?')) {
       deletePurchaseOrder(id);
@@ -196,7 +77,7 @@ function PurchaseOrders() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 min-h-full">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -226,7 +107,7 @@ function PurchaseOrders() {
             )}
           </button>
           <button 
-            onClick={() => setShowCreateModal(true)}
+            onClick={() => navigate('/purchase-orders-form')}
             className="btn-primary"
           >
             <Plus className="w-4 h-4 mr-2" />
@@ -404,7 +285,7 @@ function PurchaseOrders() {
             </p>
             {!searchTerm && statusFilter === 'all' && (
               <button 
-                onClick={() => setShowCreateModal(true)}
+                onClick={() => navigate('/purchase-orders-form')}
                 className="btn-primary"
               >
                 <Plus className="w-4 h-4 mr-2" />
@@ -413,207 +294,6 @@ function PurchaseOrders() {
             )}
           </div>
         </motion.div>
-      )}
-
-      {/* Create PO Modal */}
-      {showCreateModal && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-lg shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto"
-          >
-            <div className="p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold text-gray-900">Create New Purchase Order</h2>
-                <button
-                  onClick={() => setShowCreateModal(false)}
-                  className="text-gray-400 hover:text-gray-600"
-                >
-                  <X className="w-6 h-6" />
-                </button>
-              </div>
-              
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Basic Information */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <div>
-                    <label htmlFor="vendor" className="block text-sm font-medium text-gray-700 mb-2">
-                      Vendor
-                    </label>
-                    <select
-                      id="vendor"
-                      name="vendor"
-                      value={newPO.vendor}
-                      onChange={handleInputChange}
-                      className={`input ${formErrors.vendor ? 'border-red-300' : ''}`}
-                    >
-                      <option value="">Select Vendor</option>
-                      {vendors.filter(v => v.status === 'active').map(vendor => (
-                        <option key={vendor.id} value={vendor.name}>{vendor.name}</option>
-                      ))}
-                    </select>
-                    {formErrors.vendor && <p className="mt-1 text-sm text-red-600">{formErrors.vendor}</p>}
-                  </div>
-                  
-                  <div>
-                    <label htmlFor="paymentTerms" className="block text-sm font-medium text-gray-700 mb-2">
-                      Payment Terms
-                    </label>
-                    <select
-                      id="paymentTerms"
-                      name="paymentTerms"
-                      value={newPO.paymentTerms}
-                      onChange={handleInputChange}
-                      className="input"
-                    >
-                      <option value="Net 15">Net 15</option>
-                      <option value="Net 30">Net 30</option>
-                      <option value="Net 45">Net 45</option>
-                      <option value="Net 60">Net 60</option>
-                    </select>
-                  </div>
-                  
-                  <div>
-                    <label htmlFor="deliveryDate" className="block text-sm font-medium text-gray-700 mb-2">
-                      Delivery Date
-                    </label>
-                    <input
-                      id="deliveryDate"
-                      name="deliveryDate"
-                      type="date"
-                      value={newPO.deliveryDate}
-                      onChange={handleInputChange}
-                      className={`input ${formErrors.deliveryDate ? 'border-red-300' : ''}`}
-                      min={new Date().toISOString().split('T')[0]}
-                    />
-                    {formErrors.deliveryDate && <p className="mt-1 text-sm text-red-600">{formErrors.deliveryDate}</p>}
-                  </div>
-                </div>
-                
-                {/* Items */}
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-medium text-gray-900">Items</h3>
-                    <button
-                      type="button"
-                      onClick={addItem}
-                      className="btn-secondary text-sm"
-                    >
-                      <Plus className="w-4 h-4 mr-1" />
-                      Add Item
-                    </button>
-                  </div>
-                  
-                  <div className="space-y-4">
-                    {newPO.items.map((item, index) => (
-                      <div key={index} className="grid grid-cols-1 md:grid-cols-5 gap-4 p-4 bg-gray-50 rounded-lg">
-                        <div className="md:col-span-2">
-                          <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Item Name
-                          </label>
-                          <input
-                            type="text"
-                            value={item.name}
-                            onChange={(e) => handleItemChange(index, 'name', e.target.value)}
-                            className="input"
-                            placeholder="Item description"
-                          />
-                        </div>
-                        
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Quantity
-                          </label>
-                          <input
-                            type="number"
-                            min="1"
-                            value={item.quantity}
-                            onChange={(e) => handleItemChange(index, 'quantity', e.target.value)}
-                            className="input"
-                          />
-                        </div>
-                        
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Unit Price ($)
-                          </label>
-                          <input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            value={item.unitPrice}
-                            onChange={(e) => handleItemChange(index, 'unitPrice', e.target.value)}
-                            className="input"
-                          />
-                        </div>
-                        
-                        <div className="flex items-end">
-                          <div className="flex-1">
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                              Total ($)
-                            </label>
-                            <input
-                              type="text"
-                              value={item.total.toFixed(2)}
-                              readOnly
-                              className="input bg-gray-100"
-                            />
-                          </div>
-                          {newPO.items.length > 1 && (
-                            <button
-                              type="button"
-                              onClick={() => removeItem(index)}
-                              className="ml-2 p-2 text-red-600 hover:text-red-800"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  
-                  {formErrors.items && <p className="mt-2 text-sm text-red-600">{formErrors.items}</p>}
-                  
-                  <div className="mt-4 p-4 bg-blue-50 rounded-lg">
-                    <div className="flex justify-between items-center">
-                      <span className="text-lg font-medium text-gray-900">Total Amount:</span>
-                      <span className="text-xl font-bold text-blue-600">${calculateTotal().toFixed(2)}</span>
-                    </div>
-                  </div>
-                </div>
-                
-                <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
-                  <button
-                    type="button"
-                    onClick={() => setShowCreateModal(false)}
-                    className="btn-secondary"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="btn-primary"
-                  >
-                    {isSubmitting ? (
-                      <div className="flex items-center">
-                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                        Creating...
-                      </div>
-                    ) : (
-                      <>
-                        <ShoppingCart className="w-4 h-4 mr-2" />
-                        Create Purchase Order
-                      </>
-                    )}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </motion.div>
-        </div>
       )}
 
       {/* PO Detail Modal */}
@@ -751,6 +431,8 @@ function PurchaseOrders() {
           </motion.div>
         </div>
       )}
+      
+      <ScrollToTop />
     </div>
   );
 }

@@ -1,725 +1,1130 @@
-const mockData = {
-  requisitions: [
+const mockData = 
+{
+  "requisitions": [
     {
-      id: 'REQ-2024-001',
-      title: 'Office Supplies Q1 2024',
-      department: 'Administration',
-      requestor: 'Sarah Johnson',
-      category: 'Office Supplies',
-      totalAmount: 2500.00,
-      status: 'approved',
-      priority: 'medium',
-      createdAt: '2024-01-15T10:30:00Z',
-      approvedAt: '2024-01-16T14:20:00Z',
-      items: [
-        { name: 'Printer Paper', quantity: 20, unitPrice: 25.00, total: 500.00 },
-        { name: 'Ink Cartridges', quantity: 10, unitPrice: 85.00, total: 850.00 },
-        { name: 'Office Chairs', quantity: 5, unitPrice: 230.00, total: 1150.00 }
+      "id": "REQ-2025-001",
+      "title": "Furniture Purchase Request #1",
+      "department": "IT",
+      "requestor": "User 1",
+      "category": "Furniture",
+      "totalAmount": 88608,
+      "status": "pending",
+      "priority": "high",
+      "createdAt": "2025-06-01T00:00:00Z",
+      "approvedAt": "2025-06-02T00:00:00Z",
+      "items": [
+        {
+          "name": "Item 1",
+          "quantity": 11,
+          "unitPrice": 3750,
+          "total": 41250
+        },
+        {
+          "name": "Item 2",
+          "quantity": 1,
+          "unitPrice": 1893,
+          "total": 1893
+        },
+        {
+          "name": "Item 3",
+          "quantity": 15,
+          "unitPrice": 3031,
+          "total": 45465
+        }
       ]
     },
     {
-      id: 'REQ-2024-002',
-      title: 'IT Equipment Upgrade',
-      department: 'IT',
-      requestor: 'Mike Chen',
-      category: 'Technology',
-      totalAmount: 15000.00,
-      status: 'pending',
-      priority: 'high',
-      createdAt: '2024-01-20T09:15:00Z',
-      items: [
-        { name: 'Laptops', quantity: 3, unitPrice: 1200.00, total: 3600.00 },
-        { name: 'Monitors', quantity: 6, unitPrice: 300.00, total: 1800.00 },
-        { name: 'Server Hardware', quantity: 1, unitPrice: 9600.00, total: 9600.00 }
+      "id": "REQ-2025-002",
+      "title": "Fixtures Purchase Request #2",
+      "department": "HR",
+      "requestor": "User 2",
+      "category": "Fixtures",
+      "totalAmount": 206925,
+      "status": "approved",
+      "priority": "medium",
+      "createdAt": "2025-06-03T00:00:00Z",
+      "approvedAt": "2025-06-04T00:00:00Z",
+      "items": [
+        {
+          "name": "Item 1",
+          "quantity": 12,
+          "unitPrice": 1804,
+          "total": 21648
+        },
+        {
+          "name": "Item 2",
+          "quantity": 15,
+          "unitPrice": 3451,
+          "total": 51765
+        },
+        {
+          "name": "Item 3",
+          "quantity": 19,
+          "unitPrice": 4974,
+          "total": 94506
+        },
+        {
+          "name": "Item 4",
+          "quantity": 18,
+          "unitPrice": 2167,
+          "total": 39006
+        }
       ]
     },
     {
-      id: 'REQ-2024-003',
-      title: 'Marketing Materials',
-      department: 'Marketing',
-      requestor: 'Lisa Wang',
-      category: 'Marketing',
-      totalAmount: 5000.00,
-      status: 'draft',
-      priority: 'low',
-      createdAt: '2024-01-22T16:45:00Z',
-      items: [
-        { name: 'Business Cards', quantity: 5000, unitPrice: 0.15, total: 750.00 },
-        { name: 'Brochures', quantity: 2000, unitPrice: 0.85, total: 1700.00 },
-        { name: 'Trade Show Booth', quantity: 1, unitPrice: 2550.00, total: 2550.00 }
+      "id": "REQ-2025-003",
+      "title": "Furniture Purchase Request #3",
+      "department": "HR",
+      "requestor": "User 3",
+      "category": "Furniture",
+      "totalAmount": 125125,
+      "status": "approved",
+      "priority": "high",
+      "createdAt": "2025-06-05T00:00:00Z",
+      "approvedAt": "2025-06-06T00:00:00Z",
+      "items": [
+        {
+          "name": "Item 1",
+          "quantity": 20,
+          "unitPrice": 2564,
+          "total": 51280
+        },
+        {
+          "name": "Item 2",
+          "quantity": 9,
+          "unitPrice": 4825,
+          "total": 43425
+        },
+        {
+          "name": "Item 3",
+          "quantity": 10,
+          "unitPrice": 3042,
+          "total": 30420
+        }
+      ]
+    },
+    {
+      "id": "REQ-2025-004",
+      "title": "Apparel Purchase Request #4",
+      "department": "Marketing",
+      "requestor": "User 4",
+      "category": "Apparel",
+      "totalAmount": 19063,
+      "status": "approved",
+      "priority": "medium",
+      "createdAt": "2025-06-07T00:00:00Z",
+      "approvedAt": "2025-06-08T00:00:00Z",
+      "items": [
+        {
+          "name": "Item 1",
+          "quantity": 5,
+          "unitPrice": 2536,
+          "total": 12680
+        },
+        {
+          "name": "Item 2",
+          "quantity": 13,
+          "unitPrice": 491,
+          "total": 6383
+        }
+      ]
+    },
+    {
+      "id": "REQ-2025-005",
+      "title": "Logistics Purchase Request #5",
+      "department": "Logistics",
+      "requestor": "User 5",
+      "category": "Logistics",
+      "totalAmount": 44826,
+      "status": "approved",
+      "priority": "high",
+      "createdAt": "2025-06-09T00:00:00Z",
+      "approvedAt": "2025-06-10T00:00:00Z",
+      "items": [
+        {
+          "name": "Item 1",
+          "quantity": 8,
+          "unitPrice": 1720,
+          "total": 13760
+        },
+        {
+          "name": "Item 2",
+          "quantity": 7,
+          "unitPrice": 4438,
+          "total": 31066
+        }
       ]
     }
   ],
-
-  purchaseOrders: [
+  "vendors": [
     {
-      id: 'PO-2024-001',
-      vendor: 'TechSupply Inc.',
-      vendorId: 'VEN-001',
-      requisitionId: 'REQ-2024-001',
-      total: 2500.00,
-      status: 'approved',
-      paymentTerms: 'Net 30',
-      deliveryDate: '2024-02-15',
-      createdAt: '2024-01-17T11:00:00Z',
-      approvedAt: '2024-01-18T09:30:00Z',
-      items: [
-        { name: 'Printer Paper', quantity: 20, unitPrice: 25.00, total: 500.00 },
-        { name: 'Ink Cartridges', quantity: 10, unitPrice: 85.00, total: 850.00 },
-        { name: 'Office Chairs', quantity: 5, unitPrice: 230.00, total: 1150.00 }
+      "id": "VEN-100",
+      "name": "Landmark Partner 1",
+      "email": "vendor1@landmark.com",
+      "phone": "+971 50 123 4500",
+      "address": "Business Center 1, Dubai, UAE",
+      "category": "Technology",
+      "status": "active",
+      "rating": 4.5,
+      "totalOrders": 26,
+      "totalSpend": 391742.0,
+      "paymentTerms": "Net 15",
+      "createdAt": "2023-06-02T00:00:00Z",
+      "lastOrderDate": "2025-05-25T00:00:00Z",
+      "performance": {
+        "onTimeDelivery": 85,
+        "qualityRating": 5.0,
+        "responsiveness": 4.7,
+        "invoiceAccuracy": 98,
+        "priceCompetitiveness": 93
+      },
+      "yearlyData": {
+        "2025": {
+          "orders": 4,
+          "spend": 52620,
+          "onTimeDelivery": 97,
+          "qualityRating": 4.6,
+          "issues": 3,
+          "savings": 1709
+        },
+        "2024": {
+          "orders": 23,
+          "spend": 127553,
+          "onTimeDelivery": 94,
+          "qualityRating": 4.8,
+          "issues": 4,
+          "savings": 4473
+        }
+      },
+      "certifications": [
+        "LEED",
+        "ISO 14001"
+      ],
+      "businessInfo": {
+        "yearFounded": 2020,
+        "employees": "201-500",
+        "annualRevenue": "$10M-$50M",
+        "website": "https://vendor1.landmark.com",
+        "taxId": "AE000000001"
+      },
+      "riskFactors": {
+        "financial": "low",
+        "geographical": "low",
+        "compliance": "low",
+        "supplyChain": "high"
+      }
+    },
+    {
+      "id": "VEN-101",
+      "name": "Landmark Partner 2",
+      "email": "vendor2@landmark.com",
+      "phone": "+971 50 123 4501",
+      "address": "Business Center 2, Dubai, UAE",
+      "category": "Apparel",
+      "status": "active",
+      "rating": 4.9,
+      "totalOrders": 54,
+      "totalSpend": 484501.0,
+      "paymentTerms": "Net 45",
+      "createdAt": "2024-06-01T00:00:00Z",
+      "lastOrderDate": "2025-05-06T00:00:00Z",
+      "performance": {
+        "onTimeDelivery": 89,
+        "qualityRating": 4.8,
+        "responsiveness": 3.8,
+        "invoiceAccuracy": 99,
+        "priceCompetitiveness": 80
+      },
+      "yearlyData": {
+        "2025": {
+          "orders": 2,
+          "spend": 27011,
+          "onTimeDelivery": 96,
+          "qualityRating": 4.0,
+          "issues": 1,
+          "savings": 4110
+        },
+        "2024": {
+          "orders": 11,
+          "spend": 58250,
+          "onTimeDelivery": 86,
+          "qualityRating": 4.8,
+          "issues": 2,
+          "savings": 4357
+        }
+      },
+      "certifications": [
+        "LEED",
+        "ISO 14001"
+      ],
+      "businessInfo": {
+        "yearFounded": 2020,
+        "employees": "201-500",
+        "annualRevenue": "$50M-$100M",
+        "website": "https://vendor2.landmark.com",
+        "taxId": "AE000000002"
+      },
+      "riskFactors": {
+        "financial": "low",
+        "geographical": "low",
+        "compliance": "low",
+        "supplyChain": "high"
+      }
+    },
+    {
+      "id": "VEN-102",
+      "name": "Landmark Partner 3",
+      "email": "vendor3@landmark.com",
+      "phone": "+971 50 123 4502",
+      "address": "Business Center 3, Dubai, UAE",
+      "category": "Logistics",
+      "status": "active",
+      "rating": 4.4,
+      "totalOrders": 51,
+      "totalSpend": 394300.0,
+      "paymentTerms": "Net 30",
+      "createdAt": "2021-06-02T00:00:00Z",
+      "lastOrderDate": "2025-05-23T00:00:00Z",
+      "performance": {
+        "onTimeDelivery": 91,
+        "qualityRating": 3.7,
+        "responsiveness": 5.0,
+        "invoiceAccuracy": 90,
+        "priceCompetitiveness": 88
+      },
+      "yearlyData": {
+        "2025": {
+          "orders": 9,
+          "spend": 54470,
+          "onTimeDelivery": 91,
+          "qualityRating": 4.3,
+          "issues": 0,
+          "savings": 2074
+        },
+        "2024": {
+          "orders": 10,
+          "spend": 168475,
+          "onTimeDelivery": 89,
+          "qualityRating": 4.0,
+          "issues": 4,
+          "savings": 6880
+        }
+      },
+      "certifications": [
+        "ISO 9001",
+        "LEED"
+      ],
+      "businessInfo": {
+        "yearFounded": 2019,
+        "employees": "201-500",
+        "annualRevenue": "$10M-$50M",
+        "website": "https://vendor3.landmark.com",
+        "taxId": "AE000000003"
+      },
+      "riskFactors": {
+        "financial": "low",
+        "geographical": "low",
+        "compliance": "low",
+        "supplyChain": "low"
+      }
+    },
+    {
+      "id": "VEN-103",
+      "name": "Landmark Partner 4",
+      "email": "vendor4@landmark.com",
+      "phone": "+971 50 123 4503",
+      "address": "Business Center 4, Dubai, UAE",
+      "category": "Fixtures",
+      "status": "active",
+      "rating": 4.2,
+      "totalOrders": 72,
+      "totalSpend": 963485.0,
+      "paymentTerms": "Net 15",
+      "createdAt": "2022-06-02T00:00:00Z",
+      "lastOrderDate": "2025-05-25T00:00:00Z",
+      "performance": {
+        "onTimeDelivery": 93,
+        "qualityRating": 4.9,
+        "responsiveness": 3.6,
+        "invoiceAccuracy": 91,
+        "priceCompetitiveness": 90
+      },
+      "yearlyData": {
+        "2025": {
+          "orders": 9,
+          "spend": 47738,
+          "onTimeDelivery": 92,
+          "qualityRating": 4.6,
+          "issues": 0,
+          "savings": 4638
+        },
+        "2024": {
+          "orders": 18,
+          "spend": 87644,
+          "onTimeDelivery": 85,
+          "qualityRating": 4.3,
+          "issues": 1,
+          "savings": 7764
+        }
+      },
+      "certifications": [
+        "LEED",
+        "GCC Supplier Certified"
+      ],
+      "businessInfo": {
+        "yearFounded": 2017,
+        "employees": "11-50",
+        "annualRevenue": "$10M-$50M",
+        "website": "https://vendor4.landmark.com",
+        "taxId": "AE000000004"
+      },
+      "riskFactors": {
+        "financial": "medium",
+        "geographical": "low",
+        "compliance": "low",
+        "supplyChain": "high"
+      }
+    },
+    {
+      "id": "VEN-104",
+      "name": "Landmark Partner 5",
+      "email": "vendor5@landmark.com",
+      "phone": "+971 50 123 4504",
+      "address": "Business Center 5, Dubai, UAE",
+      "category": "Office Supplies",
+      "status": "active",
+      "rating": 4.5,
+      "totalOrders": 20,
+      "totalSpend": 711682.0,
+      "paymentTerms": "Net 45",
+      "createdAt": "2023-06-02T00:00:00Z",
+      "lastOrderDate": "2025-05-09T00:00:00Z",
+      "performance": {
+        "onTimeDelivery": 97,
+        "qualityRating": 4.7,
+        "responsiveness": 3.9,
+        "invoiceAccuracy": 97,
+        "priceCompetitiveness": 87
+      },
+      "yearlyData": {
+        "2025": {
+          "orders": 7,
+          "spend": 29278,
+          "onTimeDelivery": 98,
+          "qualityRating": 4.3,
+          "issues": 3,
+          "savings": 2861
+        },
+        "2024": {
+          "orders": 21,
+          "spend": 127517,
+          "onTimeDelivery": 93,
+          "qualityRating": 4.2,
+          "issues": 2,
+          "savings": 6633
+        }
+      },
+      "certifications": [
+        "ISO 14001",
+        "Minority-Owned Business"
+      ],
+      "businessInfo": {
+        "yearFounded": 2014,
+        "employees": "201-500",
+        "annualRevenue": "$10M-$50M",
+        "website": "https://vendor5.landmark.com",
+        "taxId": "AE000000005"
+      },
+      "riskFactors": {
+        "financial": "low",
+        "geographical": "low",
+        "compliance": "low",
+        "supplyChain": "low"
+      }
+    },
+    {
+      "id": "VEN-105",
+      "name": "Landmark Partner 6",
+      "email": "vendor6@landmark.com",
+      "phone": "+971 50 123 4505",
+      "address": "Business Center 6, Dubai, UAE",
+      "category": "Apparel",
+      "status": "active",
+      "rating": 3.8,
+      "totalOrders": 67,
+      "totalSpend": 829224.0,
+      "paymentTerms": "Net 45",
+      "createdAt": "2021-06-02T00:00:00Z",
+      "lastOrderDate": "2025-05-22T00:00:00Z",
+      "performance": {
+        "onTimeDelivery": 96,
+        "qualityRating": 5.0,
+        "responsiveness": 5.0,
+        "invoiceAccuracy": 90,
+        "priceCompetitiveness": 77
+      },
+      "yearlyData": {
+        "2025": {
+          "orders": 4,
+          "spend": 59811,
+          "onTimeDelivery": 97,
+          "qualityRating": 4.5,
+          "issues": 3,
+          "savings": 3442
+        },
+        "2024": {
+          "orders": 10,
+          "spend": 144655,
+          "onTimeDelivery": 95,
+          "qualityRating": 3.9,
+          "issues": 3,
+          "savings": 4854
+        }
+      },
+      "certifications": [
+        "ISO 14001",
+        "ISO 9001"
+      ],
+      "businessInfo": {
+        "yearFounded": 2018,
+        "employees": "11-50",
+        "annualRevenue": "$10M-$50M",
+        "website": "https://vendor6.landmark.com",
+        "taxId": "AE000000006"
+      },
+      "riskFactors": {
+        "financial": "medium",
+        "geographical": "low",
+        "compliance": "low",
+        "supplyChain": "medium"
+      }
+    },
+    {
+      "id": "VEN-106",
+      "name": "Landmark Partner 7",
+      "email": "vendor7@landmark.com",
+      "phone": "+971 50 123 4506",
+      "address": "Business Center 7, Dubai, UAE",
+      "category": "Fixtures",
+      "status": "active",
+      "rating": 4.2,
+      "totalOrders": 75,
+      "totalSpend": 451070.0,
+      "paymentTerms": "Net 30",
+      "createdAt": "2023-06-02T00:00:00Z",
+      "lastOrderDate": "2025-05-02T00:00:00Z",
+      "performance": {
+        "onTimeDelivery": 91,
+        "qualityRating": 4.5,
+        "responsiveness": 3.0,
+        "invoiceAccuracy": 90,
+        "priceCompetitiveness": 83
+      },
+      "yearlyData": {
+        "2025": {
+          "orders": 9,
+          "spend": 38414,
+          "onTimeDelivery": 93,
+          "qualityRating": 4.4,
+          "issues": 0,
+          "savings": 4893
+        },
+        "2024": {
+          "orders": 20,
+          "spend": 61827,
+          "onTimeDelivery": 86,
+          "qualityRating": 4.2,
+          "issues": 4,
+          "savings": 6525
+        }
+      },
+      "certifications": [
+        "GCC Supplier Certified",
+        "Minority-Owned Business"
+      ],
+      "businessInfo": {
+        "yearFounded": 2020,
+        "employees": "11-50",
+        "annualRevenue": "$10M-$50M",
+        "website": "https://vendor7.landmark.com",
+        "taxId": "AE000000007"
+      },
+      "riskFactors": {
+        "financial": "medium",
+        "geographical": "low",
+        "compliance": "low",
+        "supplyChain": "medium"
+      }
+    },
+    {
+      "id": "VEN-107",
+      "name": "Landmark Partner 8",
+      "email": "vendor8@landmark.com",
+      "phone": "+971 50 123 4507",
+      "address": "Business Center 8, Dubai, UAE",
+      "category": "Furniture",
+      "status": "active",
+      "rating": 3.8,
+      "totalOrders": 92,
+      "totalSpend": 235510.0,
+      "paymentTerms": "Net 15",
+      "createdAt": "2024-06-01T00:00:00Z",
+      "lastOrderDate": "2025-05-07T00:00:00Z",
+      "performance": {
+        "onTimeDelivery": 94,
+        "qualityRating": 4.4,
+        "responsiveness": 3.5,
+        "invoiceAccuracy": 100,
+        "priceCompetitiveness": 76
+      },
+      "yearlyData": {
+        "2025": {
+          "orders": 2,
+          "spend": 42693,
+          "onTimeDelivery": 91,
+          "qualityRating": 4.3,
+          "issues": 3,
+          "savings": 2240
+        },
+        "2024": {
+          "orders": 11,
+          "spend": 141781,
+          "onTimeDelivery": 93,
+          "qualityRating": 4.6,
+          "issues": 2,
+          "savings": 4817
+        }
+      },
+      "certifications": [
+        "ISO 9001",
+        "Minority-Owned Business"
+      ],
+      "businessInfo": {
+        "yearFounded": 2005,
+        "employees": "11-50",
+        "annualRevenue": "$50M-$100M",
+        "website": "https://vendor8.landmark.com",
+        "taxId": "AE000000008"
+      },
+      "riskFactors": {
+        "financial": "low",
+        "geographical": "low",
+        "compliance": "low",
+        "supplyChain": "low"
+      }
+    },
+    {
+      "id": "VEN-108",
+      "name": "Landmark Partner 9",
+      "email": "vendor9@landmark.com",
+      "phone": "+971 50 123 4508",
+      "address": "Business Center 9, Dubai, UAE",
+      "category": "Logistics",
+      "status": "active",
+      "rating": 4.1,
+      "totalOrders": 104,
+      "totalSpend": 604881.0,
+      "paymentTerms": "Net 45",
+      "createdAt": "2024-06-01T00:00:00Z",
+      "lastOrderDate": "2025-05-03T00:00:00Z",
+      "performance": {
+        "onTimeDelivery": 96,
+        "qualityRating": 4.9,
+        "responsiveness": 4.4,
+        "invoiceAccuracy": 95,
+        "priceCompetitiveness": 84
+      },
+      "yearlyData": {
+        "2025": {
+          "orders": 3,
+          "spend": 62328,
+          "onTimeDelivery": 90,
+          "qualityRating": 4.2,
+          "issues": 0,
+          "savings": 2900
+        },
+        "2024": {
+          "orders": 18,
+          "spend": 185772,
+          "onTimeDelivery": 93,
+          "qualityRating": 4.1,
+          "issues": 1,
+          "savings": 7863
+        }
+      },
+      "certifications": [
+        "ISO 14001",
+        "GCC Supplier Certified"
+      ],
+      "businessInfo": {
+        "yearFounded": 2009,
+        "employees": "51-200",
+        "annualRevenue": "$10M-$50M",
+        "website": "https://vendor9.landmark.com",
+        "taxId": "AE000000009"
+      },
+      "riskFactors": {
+        "financial": "medium",
+        "geographical": "low",
+        "compliance": "low",
+        "supplyChain": "low"
+      }
+    },
+    {
+      "id": "VEN-109",
+      "name": "Landmark Partner 10",
+      "email": "vendor10@landmark.com",
+      "phone": "+971 50 123 4509",
+      "address": "Business Center 10, Dubai, UAE",
+      "category": "Apparel",
+      "status": "active",
+      "rating": 3.7,
+      "totalOrders": 115,
+      "totalSpend": 606856.0,
+      "paymentTerms": "Net 45",
+      "createdAt": "2024-06-01T00:00:00Z",
+      "lastOrderDate": "2025-05-05T00:00:00Z",
+      "performance": {
+        "onTimeDelivery": 90,
+        "qualityRating": 4.1,
+        "responsiveness": 4.5,
+        "invoiceAccuracy": 93,
+        "priceCompetitiveness": 72
+      },
+      "yearlyData": {
+        "2025": {
+          "orders": 10,
+          "spend": 30057,
+          "onTimeDelivery": 90,
+          "qualityRating": 4.8,
+          "issues": 2,
+          "savings": 2088
+        },
+        "2024": {
+          "orders": 19,
+          "spend": 152504,
+          "onTimeDelivery": 90,
+          "qualityRating": 4.4,
+          "issues": 1,
+          "savings": 7884
+        }
+      },
+      "certifications": [
+        "ISO 9001",
+        "GCC Supplier Certified"
+      ],
+      "businessInfo": {
+        "yearFounded": 2012,
+        "employees": "11-50",
+        "annualRevenue": "$10M-$50M",
+        "website": "https://vendor10.landmark.com",
+        "taxId": "AE000000010"
+      },
+      "riskFactors": {
+        "financial": "low",
+        "geographical": "low",
+        "compliance": "low",
+        "supplyChain": "low"
+      }
+    }
+  ],
+  "purchaseOrders": [
+    {
+      "id": "PO-2025-001",
+      "vendor": "Landmark Partner 8",
+      "vendorId": "VEN-107",
+      "requisitionId": "REQ-2025-001",
+      "total": 88608,
+      "status": "approved",
+      "paymentTerms": "Net 15",
+      "deliveryDate": "2025-06-11T00:00:00Z",
+      "createdAt": "2025-06-02T00:00:00Z",
+      "approvedAt": "2025-06-03T00:00:00Z",
+      "items": [
+        {
+          "name": "Item 1",
+          "quantity": 11,
+          "unitPrice": 3750,
+          "total": 41250
+        },
+        {
+          "name": "Item 2",
+          "quantity": 1,
+          "unitPrice": 1893,
+          "total": 1893
+        },
+        {
+          "name": "Item 3",
+          "quantity": 15,
+          "unitPrice": 3031,
+          "total": 45465
+        }
       ]
     },
     {
-      id: 'PO-2024-002',
-      vendor: 'Global Electronics',
-      vendorId: 'VEN-002',
-      requisitionId: 'REQ-2024-002',
-      total: 15000.00,
-      status: 'pending',
-      paymentTerms: 'Net 15',
-      deliveryDate: '2024-02-28',
-      createdAt: '2024-01-21T14:20:00Z',
-      items: [
-        { name: 'Laptops', quantity: 3, unitPrice: 1200.00, total: 3600.00 },
-        { name: 'Monitors', quantity: 6, unitPrice: 300.00, total: 1800.00 },
-        { name: 'Server Hardware', quantity: 1, unitPrice: 9600.00, total: 9600.00 }
+      "id": "PO-2025-002",
+      "vendor": "Landmark Partner 4",
+      "vendorId": "VEN-103",
+      "requisitionId": "REQ-2025-002",
+      "total": 206925,
+      "status": "approved",
+      "paymentTerms": "Net 15",
+      "deliveryDate": "2025-06-13T00:00:00Z",
+      "createdAt": "2025-06-04T00:00:00Z",
+      "approvedAt": "2025-06-05T00:00:00Z",
+      "items": [
+        {
+          "name": "Item 1",
+          "quantity": 12,
+          "unitPrice": 1804,
+          "total": 21648
+        },
+        {
+          "name": "Item 2",
+          "quantity": 15,
+          "unitPrice": 3451,
+          "total": 51765
+        },
+        {
+          "name": "Item 3",
+          "quantity": 19,
+          "unitPrice": 4974,
+          "total": 94506
+        },
+        {
+          "name": "Item 4",
+          "quantity": 18,
+          "unitPrice": 2167,
+          "total": 39006
+        }
       ]
     },
     {
-      id: 'PO-2024-003',
-      vendor: 'Office Plus',
-      vendorId: 'VEN-003',
-      total: 3200.00,
-      status: 'received',
-      paymentTerms: 'Net 30',
-      deliveryDate: '2024-01-25',
-      createdAt: '2024-01-10T08:15:00Z',
-      approvedAt: '2024-01-11T10:45:00Z',
-      receivedAt: '2024-01-25T13:20:00Z',
-      items: [
-        { name: 'Desk Lamps', quantity: 15, unitPrice: 45.00, total: 675.00 },
-        { name: 'Filing Cabinets', quantity: 8, unitPrice: 315.00, total: 2520.00 }
+      "id": "PO-2025-003",
+      "vendor": "Landmark Partner 8",
+      "vendorId": "VEN-107",
+      "requisitionId": "REQ-2025-003",
+      "total": 125125,
+      "status": "approved",
+      "paymentTerms": "Net 15",
+      "deliveryDate": "2025-06-15T00:00:00Z",
+      "createdAt": "2025-06-06T00:00:00Z",
+      "approvedAt": "2025-06-07T00:00:00Z",
+      "items": [
+        {
+          "name": "Item 1",
+          "quantity": 20,
+          "unitPrice": 2564,
+          "total": 51280
+        },
+        {
+          "name": "Item 2",
+          "quantity": 9,
+          "unitPrice": 4825,
+          "total": 43425
+        },
+        {
+          "name": "Item 3",
+          "quantity": 10,
+          "unitPrice": 3042,
+          "total": 30420
+        }
+      ]
+    },
+    {
+      "id": "PO-2025-004",
+      "vendor": "Landmark Partner 6",
+      "vendorId": "VEN-105",
+      "requisitionId": "REQ-2025-004",
+      "total": 19063,
+      "status": "approved",
+      "paymentTerms": "Net 45",
+      "deliveryDate": "2025-06-17T00:00:00Z",
+      "createdAt": "2025-06-08T00:00:00Z",
+      "approvedAt": "2025-06-09T00:00:00Z",
+      "items": [
+        {
+          "name": "Item 1",
+          "quantity": 5,
+          "unitPrice": 2536,
+          "total": 12680
+        },
+        {
+          "name": "Item 2",
+          "quantity": 13,
+          "unitPrice": 491,
+          "total": 6383
+        }
+      ]
+    },
+    {
+      "id": "PO-2025-005",
+      "vendor": "Landmark Partner 9",
+      "vendorId": "VEN-108",
+      "requisitionId": "REQ-2025-005",
+      "total": 44826,
+      "status": "approved",
+      "paymentTerms": "Net 45",
+      "deliveryDate": "2025-06-19T00:00:00Z",
+      "createdAt": "2025-06-10T00:00:00Z",
+      "approvedAt": "2025-06-11T00:00:00Z",
+      "items": [
+        {
+          "name": "Item 1",
+          "quantity": 8,
+          "unitPrice": 1720,
+          "total": 13760
+        },
+        {
+          "name": "Item 2",
+          "quantity": 7,
+          "unitPrice": 4438,
+          "total": 31066
+        }
       ]
     }
   ],
-
-  vendors: [
+  "invoices": [
     {
-      id: 'VEN-001',
-      name: 'TechSupply Inc.',
-      email: 'orders@techsupply.com',
-      phone: '+1 (555) 123-4567',
-      address: '123 Technology Ave, San Francisco, CA 94105',
-      category: 'Technology',
-      status: 'active',
-      rating: 4.5,
-      totalOrders: 156,
-      totalSpend: 485000.00,
-      paymentTerms: 'Net 30',
-      createdAt: '2022-06-15T10:00:00Z',
-      lastOrderDate: '2024-01-17T11:00:00Z',
-      performance: {
-        onTimeDelivery: 95,
-        qualityRating: 4.8,
-        responsiveness: 4.3,
-        invoiceAccuracy: 98,
-        priceCompetitiveness: 85
-      },
-      yearlyData: {
-        2024: {
-          orders: 12,
-          spend: 45000,
-          onTimeDelivery: 95,
-          qualityRating: 4.8,
-          issues: 1,
-          savings: 2250
+      "id": "INV-2025-001",
+      "invoiceNumber": "LANDMARKPARTNER8-INV-001",
+      "vendor": "Landmark Partner 8",
+      "vendorId": "VEN-107",
+      "purchaseOrderId": "PO-2025-001",
+      "amount": 88608,
+      "taxAmount": 4430.4,
+      "totalAmount": 93038.4,
+      "status": "approved",
+      "dueDate": "2025-06-21T00:00:00Z",
+      "receivedDate": "2025-06-06T00:00:00Z",
+      "approvedDate": "2025-06-07T00:00:00Z",
+      "paymentDate": "2025-06-20T00:00:00Z",
+      "createdAt": "2025-06-06T00:00:00Z",
+      "items": [
+        {
+          "name": "Item 1",
+          "quantity": 11,
+          "unitPrice": 3750,
+          "total": 41250
         },
-        2023: {
-          orders: 48,
-          spend: 185000,
-          onTimeDelivery: 93,
-          qualityRating: 4.6,
-          issues: 3,
-          savings: 9250
+        {
+          "name": "Item 2",
+          "quantity": 1,
+          "unitPrice": 1893,
+          "total": 1893
         },
-        2022: {
-          orders: 96,
-          spend: 255000,
-          onTimeDelivery: 91,
-          qualityRating: 4.4,
-          issues: 8,
-          savings: 12750
+        {
+          "name": "Item 3",
+          "quantity": 15,
+          "unitPrice": 3031,
+          "total": 45465
         }
-      },
-      certifications: ['ISO 9001', 'ISO 14001', 'Minority-Owned Business'],
-      businessInfo: {
-        yearFounded: 2018,
-        employees: '51-200',
-        annualRevenue: '$10M-50M',
-        website: 'https://techsupply.com',
-        taxId: '12-3456789'
-      },
-      riskFactors: {
-        financial: 'low',
-        geographical: 'low',
-        compliance: 'low',
-        supplyChain: 'medium'
-      }
-    },
-    {
-      id: 'VEN-002',
-      name: 'Global Electronics',
-      email: 'sales@globalelectronics.com',
-      phone: '+1 (555) 987-6543',
-      address: '456 Commerce St, New York, NY 10001',
-      category: 'Electronics',
-      status: 'active',
-      rating: 4.2,
-      totalOrders: 89,
-      totalSpend: 320000.00,
-      paymentTerms: 'Net 15',
-      createdAt: '2022-08-20T14:30:00Z',
-      lastOrderDate: '2024-01-21T14:20:00Z',
-      performance: {
-        onTimeDelivery: 88,
-        qualityRating: 4.5,
-        responsiveness: 4.0,
-        invoiceAccuracy: 95,
-        priceCompetitiveness: 92
-      },
-      yearlyData: {
-        2024: {
-          orders: 8,
-          spend: 32000,
-          onTimeDelivery: 88,
-          qualityRating: 4.5,
-          issues: 2,
-          savings: 1600
-        },
-        2023: {
-          orders: 35,
-          spend: 145000,
-          onTimeDelivery: 85,
-          qualityRating: 4.3,
-          issues: 6,
-          savings: 7250
-        },
-        2022: {
-          orders: 46,
-          spend: 143000,
-          onTimeDelivery: 82,
-          qualityRating: 4.1,
-          issues: 12,
-          savings: 7150
-        }
-      },
-      certifications: ['ISO 9001', 'Fair Trade'],
-      businessInfo: {
-        yearFounded: 2015,
-        employees: '201-500',
-        annualRevenue: '$50M-100M',
-        website: 'https://globalelectronics.com',
-        taxId: '98-7654321'
-      },
-      riskFactors: {
-        financial: 'low',
-        geographical: 'medium',
-        compliance: 'low',
-        supplyChain: 'high'
-      }
-    },
-    {
-      id: 'VEN-003',
-      name: 'Office Plus',
-      email: 'contact@officeplus.com',
-      phone: '+1 (555) 246-8135',
-      address: '789 Business Blvd, Chicago, IL 60601',
-      category: 'Office Supplies',
-      status: 'active',
-      rating: 4.7,
-      totalOrders: 203,
-      totalSpend: 125000.00,
-      paymentTerms: 'Net 30',
-      createdAt: '2021-05-10T09:45:00Z',
-      lastOrderDate: '2024-01-10T08:15:00Z',
-      performance: {
-        onTimeDelivery: 98,
-        qualityRating: 4.9,
-        responsiveness: 4.6,
-        invoiceAccuracy: 99,
-        priceCompetitiveness: 78
-      },
-      yearlyData: {
-        2024: {
-          orders: 15,
-          spend: 18000,
-          onTimeDelivery: 98,
-          qualityRating: 4.9,
-          issues: 0,
-          savings: 900
-        },
-        2023: {
-          orders: 68,
-          spend: 52000,
-          onTimeDelivery: 97,
-          qualityRating: 4.8,
-          issues: 1,
-          savings: 2600
-        },
-        2022: {
-          orders: 72,
-          spend: 38000,
-          onTimeDelivery: 96,
-          qualityRating: 4.7,
-          issues: 2,
-          savings: 1900
-        },
-        2021: {
-          orders: 48,
-          spend: 17000,
-          onTimeDelivery: 94,
-          qualityRating: 4.5,
-          issues: 3,
-          savings: 850
-        }
-      },
-      certifications: ['ISO 9001', 'Women-Owned Business', 'Small Business'],
-      businessInfo: {
-        yearFounded: 2019,
-        employees: '11-50',
-        annualRevenue: '$1M-10M',
-        website: 'https://officeplus.com',
-        taxId: '55-1234567'
-      },
-      riskFactors: {
-        financial: 'low',
-        geographical: 'low',
-        compliance: 'low',
-        supplyChain: 'low'
-      }
-    },
-    {
-      id: 'VEN-004',
-      name: 'Industrial Supply Co.',
-      email: 'orders@industrialsupply.com',
-      phone: '+1 (555) 369-2580',
-      address: '321 Industrial Way, Houston, TX 77001',
-      category: 'Industrial',
-      status: 'inactive',
-      rating: 3.8,
-      totalOrders: 67,
-      totalSpend: 195000.00,
-      paymentTerms: 'Net 45',
-      createdAt: '2021-04-05T16:20:00Z',
-      lastOrderDate: '2023-12-15T11:30:00Z',
-      performance: {
-        onTimeDelivery: 75,
-        qualityRating: 3.9,
-        responsiveness: 3.5,
-        invoiceAccuracy: 88,
-        priceCompetitiveness: 95
-      },
-      yearlyData: {
-        2023: {
-          orders: 18,
-          spend: 65000,
-          onTimeDelivery: 75,
-          qualityRating: 3.9,
-          issues: 8,
-          savings: 3250
-        },
-        2022: {
-          orders: 25,
-          spend: 85000,
-          onTimeDelivery: 72,
-          qualityRating: 3.7,
-          issues: 12,
-          savings: 4250
-        },
-        2021: {
-          orders: 24,
-          spend: 45000,
-          onTimeDelivery: 78,
-          qualityRating: 4.1,
-          issues: 6,
-          savings: 2250
-        }
-      },
-      certifications: ['ISO 9001'],
-      businessInfo: {
-        yearFounded: 2016,
-        employees: '101-200',
-        annualRevenue: '$10M-50M',
-        website: 'https://industrialsupply.com',
-        taxId: '77-9876543'
-      },
-      riskFactors: {
-        financial: 'medium',
-        geographical: 'low',
-        compliance: 'medium',
-        supplyChain: 'medium'
-      }
-    },
-    {
-      id: 'VEN-005',
-      name: 'Premium Furniture Solutions',
-      email: 'sales@premiumfurniture.com',
-      phone: '+1 (555) 741-8520',
-      address: '654 Design Plaza, Los Angeles, CA 90210',
-      category: 'Furniture',
-      status: 'active',
-      rating: 4.6,
-      totalOrders: 42,
-      totalSpend: 275000.00,
-      paymentTerms: 'Net 30',
-      createdAt: '2022-03-12T12:15:00Z',
-      lastOrderDate: '2024-01-05T15:45:00Z',
-      performance: {
-        onTimeDelivery: 92,
-        qualityRating: 4.8,
-        responsiveness: 4.4,
-        invoiceAccuracy: 96,
-        priceCompetitiveness: 72
-      },
-      yearlyData: {
-        2024: {
-          orders: 3,
-          spend: 25000,
-          onTimeDelivery: 92,
-          qualityRating: 4.8,
-          issues: 0,
-          savings: 1250
-        },
-        2023: {
-          orders: 18,
-          spend: 125000,
-          onTimeDelivery: 89,
-          qualityRating: 4.7,
-          issues: 2,
-          savings: 6250
-        },
-        2022: {
-          orders: 21,
-          spend: 125000,
-          onTimeDelivery: 86,
-          qualityRating: 4.6,
-          issues: 3,
-          savings: 6250
-        }
-      },
-      certifications: ['LEED', 'Fair Trade', 'Veteran-Owned Business'],
-      businessInfo: {
-        yearFounded: 2020,
-        employees: '51-200',
-        annualRevenue: '$10M-50M',
-        website: 'https://premiumfurniture.com',
-        taxId: '33-4567890'
-      },
-      riskFactors: {
-        financial: 'low',
-        geographical: 'low',
-        compliance: 'low',
-        supplyChain: 'medium'
-      }
-    },
-    {
-      id: 'VEN-006',
-      name: 'Swift Logistics Partners',
-      email: 'operations@swiftlogistics.com',
-      phone: '+1 (555) 852-9630',
-      address: '987 Transport Hub, Atlanta, GA 30309',
-      category: 'Logistics',
-      status: 'active',
-      rating: 4.3,
-      totalOrders: 134,
-      totalSpend: 89000.00,
-      paymentTerms: 'Net 15',
-      createdAt: '2021-09-08T08:30:00Z',
-      lastOrderDate: '2024-01-12T10:20:00Z',
-      performance: {
-        onTimeDelivery: 94,
-        qualityRating: 4.4,
-        responsiveness: 4.2,
-        invoiceAccuracy: 97,
-        priceCompetitiveness: 88
-      },
-      yearlyData: {
-        2024: {
-          orders: 8,
-          spend: 12000,
-          onTimeDelivery: 94,
-          qualityRating: 4.4,
-          issues: 1,
-          savings: 600
-        },
-        2023: {
-          orders: 52,
-          spend: 38000,
-          onTimeDelivery: 92,
-          qualityRating: 4.3,
-          issues: 3,
-          savings: 1900
-        },
-        2022: {
-          orders: 48,
-          spend: 28000,
-          onTimeDelivery: 90,
-          qualityRating: 4.2,
-          issues: 4,
-          savings: 1400
-        },
-        2021: {
-          orders: 26,
-          spend: 11000,
-          onTimeDelivery: 88,
-          qualityRating: 4.0,
-          issues: 2,
-          savings: 550
-        }
-      },
-      certifications: ['ISO 9001', 'ISO 14001'],
-      businessInfo: {
-        yearFounded: 2017,
-        employees: '201-500',
-        annualRevenue: '$50M-100M',
-        website: 'https://swiftlogistics.com',
-        taxId: '44-7890123'
-      },
-      riskFactors: {
-        financial: 'low',
-        geographical: 'medium',
-        compliance: 'low',
-        supplyChain: 'low'
-      }
-    },
-    {
-      id: 'VEN-007',
-      name: 'Green Energy Solutions',
-      email: 'info@greenenergy.com',
-      phone: '+1 (555) 963-7410',
-      address: '159 Renewable Way, Portland, OR 97201',
-      category: 'Energy',
-      status: 'active',
-      rating: 4.4,
-      totalOrders: 28,
-      totalSpend: 450000.00,
-      paymentTerms: 'Net 30',
-      createdAt: '2022-11-18T13:45:00Z',
-      lastOrderDate: '2023-12-28T16:30:00Z',
-      performance: {
-        onTimeDelivery: 89,
-        qualityRating: 4.6,
-        responsiveness: 4.3,
-        invoiceAccuracy: 94,
-        priceCompetitiveness: 82
-      },
-      yearlyData: {
-        2023: {
-          orders: 15,
-          spend: 285000,
-          onTimeDelivery: 89,
-          qualityRating: 4.6,
-          issues: 2,
-          savings: 14250
-        },
-        2022: {
-          orders: 13,
-          spend: 165000,
-          onTimeDelivery: 85,
-          qualityRating: 4.4,
-          issues: 3,
-          savings: 8250
-        }
-      },
-      certifications: ['ISO 14001', 'LEED', 'Fair Trade'],
-      businessInfo: {
-        yearFounded: 2019,
-        employees: '51-200',
-        annualRevenue: '$10M-50M',
-        website: 'https://greenenergy.com',
-        taxId: '66-2345678'
-      },
-      riskFactors: {
-        financial: 'low',
-        geographical: 'low',
-        compliance: 'low',
-        supplyChain: 'medium'
-      }
-    },
-    {
-      id: 'VEN-008',
-      name: 'Digital Marketing Pro',
-      email: 'hello@digitalmarketingpro.com',
-      phone: '+1 (555) 147-2580',
-      address: '753 Creative District, Austin, TX 78701',
-      category: 'Marketing',
-      status: 'active',
-      rating: 4.1,
-      totalOrders: 76,
-      totalSpend: 156000.00,
-      paymentTerms: 'Net 15',
-      createdAt: '2021-12-03T11:20:00Z',
-      lastOrderDate: '2024-01-08T14:15:00Z',
-      performance: {
-        onTimeDelivery: 87,
-        qualityRating: 4.3,
-        responsiveness: 4.0,
-        invoiceAccuracy: 93,
-        priceCompetitiveness: 90
-      },
-      yearlyData: {
-        2024: {
-          orders: 5,
-          spend: 18000,
-          onTimeDelivery: 87,
-          qualityRating: 4.3,
-          issues: 1,
-          savings: 900
-        },
-        2023: {
-          orders: 28,
-          spend: 68000,
-          onTimeDelivery: 85,
-          qualityRating: 4.2,
-          issues: 4,
-          savings: 3400
-        },
-        2022: {
-          orders: 32,
-          spend: 52000,
-          onTimeDelivery: 83,
-          qualityRating: 4.1,
-          issues: 6,
-          savings: 2600
-        },
-        2021: {
-          orders: 11,
-          spend: 18000,
-          onTimeDelivery: 80,
-          qualityRating: 3.9,
-          issues: 3,
-          savings: 900
-        }
-      },
-      certifications: ['Minority-Owned Business', 'Small Business'],
-      businessInfo: {
-        yearFounded: 2020,
-        employees: '11-50',
-        annualRevenue: '$1M-10M',
-        website: 'https://digitalmarketingpro.com',
-        taxId: '88-3456789'
-      },
-      riskFactors: {
-        financial: 'medium',
-        geographical: 'low',
-        compliance: 'low',
-        supplyChain: 'low'
-      }
-    }
-  ],
-
-  invoices: [
-    {
-      id: 'INV-2024-001',
-      invoiceNumber: 'TS-2024-0156',
-      vendor: 'TechSupply Inc.',
-      vendorId: 'VEN-001',
-      purchaseOrderId: 'PO-2024-001',
-      amount: 2500.00,
-      taxAmount: 200.00,
-      totalAmount: 2700.00,
-      status: 'approved',
-      dueDate: '2024-02-17',
-      receivedDate: '2024-01-25',
-      approvedDate: '2024-01-26',
-      paymentDate: '2024-02-15',
-      createdAt: '2024-01-25T14:30:00Z',
-      items: [
-        { name: 'Printer Paper', quantity: 20, unitPrice: 25.00, total: 500.00 },
-        { name: 'Ink Cartridges', quantity: 10, unitPrice: 85.00, total: 850.00 },
-        { name: 'Office Chairs', quantity: 5, unitPrice: 230.00, total: 1150.00 }
       ]
     },
     {
-      id: 'INV-2024-002',
-      invoiceNumber: 'GE-2024-0089',
-      vendor: 'Global Electronics',
-      vendorId: 'VEN-002',
-      purchaseOrderId: 'PO-2024-002',
-      amount: 15000.00,
-      taxAmount: 1200.00,
-      totalAmount: 16200.00,
-      status: 'pending',
-      dueDate: '2024-02-05',
-      receivedDate: '2024-01-22',
-      createdAt: '2024-01-22T16:45:00Z',
-      items: [
-        { name: 'Laptops', quantity: 3, unitPrice: 1200.00, total: 3600.00 },
-        { name: 'Monitors', quantity: 6, unitPrice: 300.00, total: 1800.00 },
-        { name: 'Server Hardware', quantity: 1, unitPrice: 9600.00, total: 9600.00 }
+      "id": "INV-2025-002",
+      "invoiceNumber": "LANDMARKPARTNER4-INV-002",
+      "vendor": "Landmark Partner 4",
+      "vendorId": "VEN-103",
+      "purchaseOrderId": "PO-2025-002",
+      "amount": 206925,
+      "taxAmount": 10346.25,
+      "totalAmount": 217271.25,
+      "status": "approved",
+      "dueDate": "2025-06-23T00:00:00Z",
+      "receivedDate": "2025-06-08T00:00:00Z",
+      "approvedDate": "2025-06-09T00:00:00Z",
+      "paymentDate": "2025-06-22T00:00:00Z",
+      "createdAt": "2025-06-08T00:00:00Z",
+      "items": [
+        {
+          "name": "Item 1",
+          "quantity": 12,
+          "unitPrice": 1804,
+          "total": 21648
+        },
+        {
+          "name": "Item 2",
+          "quantity": 15,
+          "unitPrice": 3451,
+          "total": 51765
+        },
+        {
+          "name": "Item 3",
+          "quantity": 19,
+          "unitPrice": 4974,
+          "total": 94506
+        },
+        {
+          "name": "Item 4",
+          "quantity": 18,
+          "unitPrice": 2167,
+          "total": 39006
+        }
       ]
     },
     {
-      id: 'INV-2024-003',
-      invoiceNumber: 'OP-2024-0234',
-      vendor: 'Office Plus',
-      vendorId: 'VEN-003',
-      purchaseOrderId: 'PO-2024-003',
-      amount: 3200.00,
-      taxAmount: 256.00,
-      totalAmount: 3456.00,
-      status: 'paid',
-      dueDate: '2024-02-25',
-      receivedDate: '2024-01-26',
-      approvedDate: '2024-01-27',
-      paymentDate: '2024-02-20',
-      createdAt: '2024-01-26T11:20:00Z',
-      items: [
-        { name: 'Desk Lamps', quantity: 15, unitPrice: 45.00, total: 675.00 },
-        { name: 'Filing Cabinets', quantity: 8, unitPrice: 315.00, total: 2520.00 }
+      "id": "INV-2025-003",
+      "invoiceNumber": "LANDMARKPARTNER8-INV-003",
+      "vendor": "Landmark Partner 8",
+      "vendorId": "VEN-107",
+      "purchaseOrderId": "PO-2025-003",
+      "amount": 125125,
+      "taxAmount": 6256.25,
+      "totalAmount": 131381.25,
+      "status": "approved",
+      "dueDate": "2025-06-25T00:00:00Z",
+      "receivedDate": "2025-06-10T00:00:00Z",
+      "approvedDate": "2025-06-11T00:00:00Z",
+      "paymentDate": "2025-06-24T00:00:00Z",
+      "createdAt": "2025-06-10T00:00:00Z",
+      "items": [
+        {
+          "name": "Item 1",
+          "quantity": 20,
+          "unitPrice": 2564,
+          "total": 51280
+        },
+        {
+          "name": "Item 2",
+          "quantity": 9,
+          "unitPrice": 4825,
+          "total": 43425
+        },
+        {
+          "name": "Item 3",
+          "quantity": 10,
+          "unitPrice": 3042,
+          "total": 30420
+        }
+      ]
+    },
+    {
+      "id": "INV-2025-004",
+      "invoiceNumber": "LANDMARKPARTNER6-INV-004",
+      "vendor": "Landmark Partner 6",
+      "vendorId": "VEN-105",
+      "purchaseOrderId": "PO-2025-004",
+      "amount": 19063,
+      "taxAmount": 953.15,
+      "totalAmount": 20016.15,
+      "status": "approved",
+      "dueDate": "2025-06-27T00:00:00Z",
+      "receivedDate": "2025-06-12T00:00:00Z",
+      "approvedDate": "2025-06-13T00:00:00Z",
+      "paymentDate": "2025-06-26T00:00:00Z",
+      "createdAt": "2025-06-12T00:00:00Z",
+      "items": [
+        {
+          "name": "Item 1",
+          "quantity": 5,
+          "unitPrice": 2536,
+          "total": 12680
+        },
+        {
+          "name": "Item 2",
+          "quantity": 13,
+          "unitPrice": 491,
+          "total": 6383
+        }
+      ]
+    },
+    {
+      "id": "INV-2025-005",
+      "invoiceNumber": "LANDMARKPARTNER9-INV-005",
+      "vendor": "Landmark Partner 9",
+      "vendorId": "VEN-108",
+      "purchaseOrderId": "PO-2025-005",
+      "amount": 44826,
+      "taxAmount": 2241.3,
+      "totalAmount": 47067.3,
+      "status": "approved",
+      "dueDate": "2025-06-29T00:00:00Z",
+      "receivedDate": "2025-06-14T00:00:00Z",
+      "approvedDate": "2025-06-15T00:00:00Z",
+      "paymentDate": "2025-06-28T00:00:00Z",
+      "createdAt": "2025-06-14T00:00:00Z",
+      "items": [
+        {
+          "name": "Item 1",
+          "quantity": 8,
+          "unitPrice": 1720,
+          "total": 13760
+        },
+        {
+          "name": "Item 2",
+          "quantity": 7,
+          "unitPrice": 4438,
+          "total": 31066
+        }
       ]
     }
   ],
-
-  approvals: [
+  "approvals": [
     {
-      id: 'APP-001',
-      type: 'requisition',
-      documentId: 'REQ-2024-002',
-      title: 'IT Equipment Upgrade',
-      amount: 15000.00,
-      requestor: 'Mike Chen',
-      approver: 'Sarah Wilson',
-      status: 'pending',
-      priority: 'high',
-      submittedAt: '2024-01-20T09:15:00Z',
-      dueDate: '2024-01-25T17:00:00Z'
+      "id": "APP-2025-001",
+      "type": "requisition",
+      "documentId": "REQ-2025-001",
+      "title": "Furniture Purchase Request #1",
+      "amount": 88608,
+      "requestor": "User 1",
+      "approver": "Approver 1",
+      "status": "approved",
+      "priority": "medium",
+      "submittedAt": "2025-06-01T00:00:00Z",
+      "dueDate": "2025-06-04T00:00:00Z"
     },
     {
-      id: 'APP-002',
-      type: 'invoice',
-      documentId: 'INV-2024-002',
-      title: 'Global Electronics Invoice',
-      amount: 16200.00,
-      requestor: 'System',
-      approver: 'John Anderson',
-      status: 'pending',
-      priority: 'medium',
-      submittedAt: '2024-01-22T16:45:00Z',
-      dueDate: '2024-01-29T17:00:00Z'
+      "id": "APP-2025-002",
+      "type": "requisition",
+      "documentId": "REQ-2025-002",
+      "title": "Fixtures Purchase Request #2",
+      "amount": 206925,
+      "requestor": "User 2",
+      "approver": "Approver 2",
+      "status": "approved",
+      "priority": "medium",
+      "submittedAt": "2025-06-03T00:00:00Z",
+      "dueDate": "2025-06-06T00:00:00Z"
     },
     {
-      id: 'APP-003',
-      type: 'purchase_order',
-      documentId: 'PO-2024-004',
-      title: 'Maintenance Services Contract',
-      amount: 8500.00,
-      requestor: 'Lisa Wang',
-      approver: 'Sarah Wilson',
-      status: 'pending',
-      priority: 'low',
-      submittedAt: '2024-01-23T13:30:00Z',
-      dueDate: '2024-01-30T17:00:00Z'
+      "id": "APP-2025-003",
+      "type": "requisition",
+      "documentId": "REQ-2025-003",
+      "title": "Furniture Purchase Request #3",
+      "amount": 125125,
+      "requestor": "User 3",
+      "approver": "Approver 3",
+      "status": "approved",
+      "priority": "medium",
+      "submittedAt": "2025-06-05T00:00:00Z",
+      "dueDate": "2025-06-08T00:00:00Z"
+    },
+    {
+      "id": "APP-2025-004",
+      "type": "requisition",
+      "documentId": "REQ-2025-004",
+      "title": "Apparel Purchase Request #4",
+      "amount": 19063,
+      "requestor": "User 4",
+      "approver": "Approver 4",
+      "status": "approved",
+      "priority": "medium",
+      "submittedAt": "2025-06-07T00:00:00Z",
+      "dueDate": "2025-06-10T00:00:00Z"
+    },
+    {
+      "id": "APP-2025-005",
+      "type": "requisition",
+      "documentId": "REQ-2025-005",
+      "title": "Logistics Purchase Request #5",
+      "amount": 44826,
+      "requestor": "User 5",
+      "approver": "Approver 5",
+      "status": "approved",
+      "priority": "medium",
+      "submittedAt": "2025-06-09T00:00:00Z",
+      "dueDate": "2025-06-12T00:00:00Z"
     }
   ]
 };

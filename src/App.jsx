@@ -4,6 +4,7 @@ import LoginPage from './pages/LoginPage';
 import DashboardLayout from './components/layout/DashboardLayout';
 import Dashboard from './pages/Dashboard';
 import Requisitions from './pages/Requisitions';
+import RequisitionFormSubmit from './components/requisitions/RequisitionFormSubmit';
 import PurchaseOrders from './pages/PurchaseOrders';
 import Vendors from './pages/Vendors';
 import Invoices from './pages/Invoices';
@@ -53,6 +54,8 @@ import CustomsManagement from './pages/shipment/CustomsManagement';
 
 // Audit Log
 import AuditLog from './pages/AuditLog';
+import Ontology from './pages/ontology/Ontology';
+import PurchaseOrderForm from './pages/p2p/PurchaseOrderForm';
 
 function App() {
   const { isAuthenticated, user } = useAuthStore();
@@ -63,6 +66,9 @@ function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register-vendor" element={<VendorRegistration />} />
       <Route path="/vendor-portal" element={<VendorOnboardingPortal />} />
+      <Route path="/ontology" element={<Ontology />} />
+
+
       
       {/* Vendor Onboarding - Accessible to pending vendors */}
       <Route path="/vendor-onboarding" element={<VendorOnboarding />} />
@@ -84,8 +90,10 @@ function App() {
       <Route element={<ProtectedRoute allowedRoles={['Administrator', 'Procurement Manager', 'Procurement Officer', 'Finance Controller']} />}>
         <Route path="/" element={<DashboardLayout />}>
           <Route index element={<Dashboard />} />
-          <Route path="requisitions" element={<ProtectedRoute allowedRoles={['Procurement Officer']} element={<Requisitions />} />} />
-          <Route path="purchase-orders" element={<ProtectedRoute allowedRoles={['Procurement Officer']} element={<PurchaseOrders />} />} />
+          <Route path="requisitions" element={<ProtectedRoute allowedRoles={['Procurement Officer','Administrator']} element={<Requisitions />} />} />
+          <Route path="requisitions-form" element={<ProtectedRoute allowedRoles={['Procurement Officer','Administrator']} element={<RequisitionFormSubmit/>} />} />
+          <Route path="purchase-orders" element={<ProtectedRoute allowedRoles={['Procurement Officer','Administrator']} element={<PurchaseOrders />} />} />
+          <Route path="purchase-orders-form" element={<ProtectedRoute allowedRoles={['Procurement Officer','Administrator']} element={<PurchaseOrderForm />} />} />
           <Route path="vendors" element={<ProtectedRoute allowedRoles={['Procurement Officer', 'Procurement Manager']} element={<Vendors />} />} />
           <Route path="invoices" element={<ProtectedRoute allowedRoles={['Finance Controller']} element={<Invoices />} />} />
           <Route path="approvals" element={<ProtectedRoute allowedRoles={['Procurement Manager', 'Finance Controller']} element={<ApprovalCenter />} />} />

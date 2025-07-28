@@ -1,0 +1,12 @@
+@prefix ex: <http://example.org/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:Vendor1 a ex:Vendor ;
+    ex:name "Acme Corp" ;
+    ex:country "UAE" ;
+    ex:riskScore "80"^^xsd:integer .
+
+ex:Vendor2 a ex:Vendor ;
+    ex:name "Delta LLC" ;
+    ex:country "India" ;
+    ex:riskScore "30"^^xsd:integer .

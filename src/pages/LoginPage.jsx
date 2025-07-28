@@ -40,7 +40,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="h-screen w-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-blue-50 px-4">
+    <div className="h-screen w-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-blue-100 px-4">
       <div className="max-w-md w-full">
         <motion.div
           className="bg-white rounded-xl shadow-lg px-8 py-10"

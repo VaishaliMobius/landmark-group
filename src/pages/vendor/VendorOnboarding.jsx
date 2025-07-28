@@ -843,21 +843,21 @@ function VendorOnboarding() {
   };
   
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {/* Header with Logout Option */}
         <div className="flex justify-between items-center mb-8">
           <div className="text-center flex-1">
             <motion.div 
-              className="inline-flex items-center justify-center w-16 h-16 bg-primary-600 rounded-2xl mb-4"
+              className="inline-flex items-center justify-center w-12 h-12 bg-primary-600 rounded-2xl mb-2"
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: "spring", stiffness: 200 }}
             >
-              <Building2 className="w-8 h-8 text-white" />
+              <Building2 className="w-6 h-6 text-white" />
             </motion.div>
-            <h1 className="text-3xl font-bold text-gray-900">Vendor Onboarding</h1>
-            <p className="text-gray-600 mt-2">Complete your profile to join our vendor network</p>
+            <h1 className="text-2xl font-bold text-gray-900">Vendor Onboarding</h1>
+            <p className="text-gray-600 mt-1 text-sm">Complete your profile to join our vendor network</p>
           </div>
           
           {/* Logout Button */}
@@ -873,55 +873,128 @@ function VendorOnboarding() {
         </div>
         
         {/* Progress Steps */}
-        <div className="mb-8">
-          <div className="hidden md:block">
-            <div className="flex items-center justify-between">
-              {steps.map((step, index) => (
-                <div key={step.number} className="flex-1 relative">
-                  <div className="flex items-center">
-                    <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
-                      currentStep > step.number ? 'bg-primary-600' : 
-                      currentStep === step.number ? 'bg-primary-600' : 'bg-gray-200'
-                    }`}>
-                      {currentStep > step.number ? (
-                        <CheckCircle className="w-6 h-6 text-white" />
-                      ) : (
-                        <span className={`text-sm font-medium ${currentStep === step.number ? 'text-white' : 'text-gray-500'}`}>
-                          {step.number}
-                        </span>
-                      )}
-                    </div>
-                    <div className={`ml-3 ${currentStep === step.number ? 'font-medium' : 'font-normal'} ${
-                      currentStep >= step.number ? 'text-gray-900' : 'text-gray-500'
-                    }`}>
-                      {step.title}
-                    </div>
-                  </div>
+        <div className="mb-10">
+          {/* Desktop Progress Bar */}
+          <div className="hidden lg:block">
+            <div className="relative">
+              {/* Background Line */}
+              <div className="absolute top-6 left-0 right-0 h-0.5 bg-gray-200"></div>
+              
+              {/* Progress Line */}
+              <div 
+                className="absolute top-6 left-0 h-0.5 bg-primary-600 transition-all duration-500 ease-in-out"
+                style={{ 
+                  width: `${((currentStep - 1) / (steps.length - 1)) * 100}%` 
+                }}
+              ></div>
+              
+              {/* Steps */}
+              <div className="relative flex justify-between">
+                {steps.map((step, index) => {
+                  const isCompleted = currentStep > step.number;
+                  const isCurrent = currentStep === step.number;
+                  const isUpcoming = currentStep < step.number;
                   
-                  {index < steps.length - 1 && (
-                    <div className={`absolute top-5 left-10 w-full h-0.5 ${
-                      currentStep > step.number ? 'bg-primary-600' : 'bg-gray-200'
-                    }`}></div>
-                  )}
-                </div>
-              ))}
+                  return (
+                    <div key={step.number} className="flex flex-col items-center group">
+                      {/* Step Circle */}
+                      <div className={`
+                        relative flex items-center justify-center w-12 h-12 rounded-full border-2 transition-all duration-300
+                        ${isCompleted 
+                          ? 'bg-primary-600 border-primary-600 text-white shadow-lg scale-105' 
+                          : isCurrent 
+                            ? 'bg-primary-600 border-primary-600 text-white shadow-lg scale-110 ring-4 ring-primary-100' 
+                            : 'bg-white border-gray-300 text-gray-400 group-hover:border-gray-400'
+                        }
+                      `}>
+                        {isCompleted ? (
+                          <CheckCircle className="w-6 h-6" />
+                        ) : (
+                          <span className="text-sm font-semibold">
+                            {step.number}
+                          </span>
+                        )}
+                      </div>
+                      
+                      {/* Step Label */}
+                      <div className="mt-3 text-center max-w-24">
+                        <div className={`
+                          text-xs font-medium transition-colors duration-200
+                          ${isCompleted || isCurrent 
+                            ? 'text-gray-900' 
+                            : 'text-gray-500'
+                          }
+                        `}>
+                          {step.title}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
           
-          <div className="md:hidden">
-            <div className="flex items-center justify-between bg-white p-4 rounded-lg shadow-sm">
+          {/* Tablet Progress Bar */}
+          <div className="hidden md:block lg:hidden">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold text-gray-900">Progress</h3>
+                <span className="text-sm text-gray-500">
+                  Step {currentStep} of {steps.length}
+                </span>
+              </div>
+              
+              {/* Progress Bar */}
+              <div className="w-full bg-gray-200 rounded-full h-2 mb-4">
+                <div 
+                  className="bg-primary-600 h-2 rounded-full transition-all duration-500 ease-in-out"
+                  style={{ width: `${(currentStep / steps.length) * 100}%` }}
+                ></div>
+              </div>
+              
+              {/* Current Step Info */}
               <div className="flex items-center">
-                <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
-                  'bg-primary-600'
-                }`}>
-                  <span className="text-sm font-medium text-white">{currentStep}</span>
+                <div className="flex-shrink-0 w-10 h-10 bg-primary-600 rounded-full flex items-center justify-center">
+                  <span className="text-sm font-semibold text-white">{currentStep}</span>
                 </div>
-                <div className="ml-3 font-medium text-gray-900">
-                  {steps.find(s => s.number === currentStep)?.title}
+                <div className="ml-3">
+                  <div className="font-medium text-gray-900">
+                    {steps.find(s => s.number === currentStep)?.title}
+                  </div>
+                  <div className="text-sm text-gray-500">
+                    Complete this step to continue
+                  </div>
                 </div>
               </div>
-              <div className="text-sm text-gray-500">
-                Step {currentStep} of {steps.length}
+            </div>
+          </div>
+          
+          {/* Mobile Progress Bar */}
+          <div className="md:hidden">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center">
+                  <div className="flex-shrink-0 w-8 h-8 bg-primary-600 rounded-full flex items-center justify-center">
+                    <span className="text-sm font-semibold text-white">{currentStep}</span>
+                  </div>
+                  <div className="ml-3">
+                    <div className="font-medium text-gray-900 text-sm">
+                      {steps.find(s => s.number === currentStep)?.title}
+                    </div>
+                  </div>
+                </div>
+                <div className="text-xs text-gray-500 font-medium">
+                  {currentStep}/{steps.length}
+                </div>
+              </div>
+              
+              {/* Mobile Progress Bar */}
+              <div className="w-full bg-gray-200 rounded-full h-2">
+                <div 
+                  className="bg-primary-600 h-2 rounded-full transition-all duration-500 ease-in-out"
+                  style={{ width: `${(currentStep / steps.length) * 100}%` }}
+                ></div>
               </div>
             </div>
           </div>
