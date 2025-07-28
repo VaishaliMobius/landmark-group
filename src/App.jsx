@@ -57,6 +57,12 @@ import AuditLog from './pages/AuditLog';
 import Ontology from './pages/ontology/Ontology';
 import PurchaseOrderForm from './pages/p2p/PurchaseOrderForm';
 
+// Permission Management
+import UserPermissionManagement from './pages/UserPermissionManagement';
+import RoleManagement from './pages/RoleManagement';
+import UnauthorizedPage from './pages/UnauthorizedPage';
+import DynamicDashboard from './pages/DynamicDashboard';
+
 function App() {
   const { isAuthenticated, user } = useAuthStore();
 
@@ -89,7 +95,7 @@ function App() {
       {/* Admin/Procurement Routes - Protected for admin roles only */}
       <Route element={<ProtectedRoute allowedRoles={['Administrator', 'Procurement Manager', 'Procurement Officer', 'Finance Controller']} />}>
         <Route path="/" element={<DashboardLayout />}>
-          <Route index element={<Dashboard />} />
+          <Route index element={<DynamicDashboard />} />
           <Route path="requisitions" element={<ProtectedRoute allowedRoles={['Procurement Officer','Administrator']} element={<Requisitions />} />} />
           <Route path="requisitions-form" element={<ProtectedRoute allowedRoles={['Procurement Officer','Administrator']} element={<RequisitionFormSubmit/>} />} />
           <Route path="purchase-orders" element={<ProtectedRoute allowedRoles={['Procurement Officer','Administrator']} element={<PurchaseOrders />} />} />
@@ -100,6 +106,11 @@ function App() {
           <Route path="reports" element={<Reports />} />
           <Route path="settings" element={<Settings />} />
           <Route path="audit-log" element={<ProtectedRoute allowedRoles={['Administrator', 'Finance Controller']} element={<AuditLog />} />} />
+          
+          {/* Permission Management Routes */}
+          <Route path="user-permissions" element={<ProtectedRoute allowedRoles={['Administrator']} element={<UserPermissionManagement />} />} />
+          <Route path="role-management" element={<ProtectedRoute allowedRoles={['Administrator']} element={<RoleManagement />} />} />
+          <Route path="unauthorized" element={<UnauthorizedPage />} />
           
           {/* P2P Process Routes */}
           <Route path="three-way-matching" element={<ProtectedRoute allowedRoles={['Finance Controller']} element={<ThreeWayMatching />} />} />

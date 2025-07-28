@@ -22,17 +22,8 @@ function ProtectedRoute({ allowedRoles = [], element }) {
   // If roles are specified and user's role is not included, redirect to appropriate page
   if (allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
     // Redirect to appropriate dashboard based on role
-    switch (user.role) {
-      case 'Vendor':
-        return <Navigate to="/vendor-dashboard" replace />;
-      case 'Procurement Officer':
-      case 'Procurement Manager':
-      case 'Administrator':
-      case 'Finance Controller':
-        return <Navigate to="/" replace />;
-      default:
-        return <Navigate to="/login" replace />;
-    }
+    // Redirect to unauthorized page with return path
+    return <Navigate to="/unauthorized" replace />;
   }
 
   // If element is provided, render it directly (for nested routes)
