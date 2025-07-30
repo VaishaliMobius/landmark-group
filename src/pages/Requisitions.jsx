@@ -295,7 +295,7 @@ function Requisitions() {
       />
 
       {/* Create Requisition Modal - Self-contained */}
-      <RequisitionFormSubmit />
+      {/* <RequisitionFormSubmit /> */}
 
       {/* Purchase Order Creation Modal */}
       <PurchaseOrderModal
