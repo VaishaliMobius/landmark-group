@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm, useFieldArray } from "react-hook-form";
+import { motion, AnimatePresence } from "framer-motion";
+
 import Select from "react-select";
 import {
   Plus,
@@ -173,6 +175,12 @@ const PurchaseOrderForm = () => {
   };
 
   return (
+     <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.95 }}
+        className="bg-white rounded-lg shadow-xl  w-full mx-4 max-h-[95vh] overflow-y-auto"
+      >
     <div className="min-h-screen bg-gray-50 py-6 px-4">
       <div className="max-w-6xl mx-auto">
         {/* Back Navigation */}
@@ -1116,6 +1124,7 @@ const PurchaseOrderForm = () => {
         }
       `}</style>
     </div>
+    </motion.div>
   );
 };
 

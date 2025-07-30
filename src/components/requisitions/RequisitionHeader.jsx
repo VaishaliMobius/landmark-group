@@ -1,5 +1,8 @@
 import { motion } from "framer-motion";
 import { Plus, Download } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+
+
 
 /**
  * RequisitionHeader - Header component with title, description and action buttons
@@ -8,10 +11,13 @@ import { Plus, Download } from "lucide-react";
  * @param {Function} onShowCreateModal - Function to open create modal
  */
 const RequisitionHeader = ({ 
+
   onExport, 
   isExporting = false, 
   onShowCreateModal 
 }) => {
+  const navigate = useNavigate();
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -50,7 +56,7 @@ const RequisitionHeader = ({
 
         {/* Create New Button */}
         <button
-          onClick={onShowCreateModal}
+          onClick={() => navigate('/requisitions-form')}
           className="btn-primary"
           aria-label="Create new requisition"
         >
