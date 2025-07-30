@@ -100,7 +100,7 @@ function App() {
           <Route path="requisitions-form" element={<ProtectedRoute allowedRoles={['Procurement Officer','Administrator']} element={<RequisitionFormSubmit/>} />} />
           <Route path="purchase-orders" element={<ProtectedRoute allowedRoles={['Procurement Officer','Administrator']} element={<PurchaseOrders />} />} />
           <Route path="purchase-orders-form" element={<ProtectedRoute allowedRoles={['Procurement Officer','Administrator']} element={<PurchaseOrderForm />} />} />
-          <Route path="vendors" element={<ProtectedRoute allowedRoles={['Procurement Officer', 'Procurement Manager']} element={<Vendors />} />} />
+          <Route path="vendors" element={<ProtectedRoute allowedRoles={['Procurement Officer', 'Procurement Manager','Administrator']} element={<Vendors />} />} />
           <Route path="invoices" element={<ProtectedRoute allowedRoles={['Finance Controller']} element={<Invoices />} />} />
           <Route path="approvals" element={<ProtectedRoute allowedRoles={['Procurement Manager', 'Finance Controller']} element={<ApprovalCenter />} />} />
           <Route path="reports" element={<Reports />} />
