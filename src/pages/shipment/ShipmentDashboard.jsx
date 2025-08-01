@@ -189,7 +189,7 @@ function ShipmentDashboard() {
           </button>
           <button
             type="button"
-            onClick={() => navigate('/shipment/create')}
+            onClick={() => navigate('/shipment/dashboard/create')}
             className="btn-primary"
           >
             <Plus className="w-4 h-4 mr-2" />

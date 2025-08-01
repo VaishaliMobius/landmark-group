@@ -100,7 +100,7 @@ function App() {
           <Route path="requisitions-form" element={<ProtectedRoute allowedRoles={['Procurement Officer','Administrator']} element={<RequisitionFormSubmit/>} />} />
           <Route path="purchase-orders" element={<ProtectedRoute allowedRoles={['Procurement Officer','Administrator']} element={<PurchaseOrders />} />} />
           <Route path="purchase-orders-form" element={<ProtectedRoute allowedRoles={['Procurement Officer','Administrator']} element={<PurchaseOrderForm />} />} />
-          <Route path="vendors" element={<ProtectedRoute allowedRoles={['Procurement Officer', 'Procurement Manager']} element={<Vendors />} />} />
+          <Route path="vendors" element={<ProtectedRoute allowedRoles={['Procurement Officer', 'Procurement Manager','Administrator']} element={<Vendors />} />} />
           <Route path="invoices" element={<ProtectedRoute allowedRoles={['Finance Controller']} element={<Invoices />} />} />
           <Route path="approvals" element={<ProtectedRoute allowedRoles={['Procurement Manager', 'Finance Controller']} element={<ApprovalCenter />} />} />
           <Route path="reports" element={<Reports />} />
@@ -124,11 +124,11 @@ function App() {
           <Route path="self-service-bi" element={<ProtectedRoute allowedRoles={['Procurement Manager']} element={<SelfServiceBI />} />} />
           
           {/* Vendor Management Routes */}
-          <Route path="contract-management" element={<ProtectedRoute allowedRoles={['Procurement Officer', 'Procurement Manager']} element={<ContractManagement />} />} />
+          <Route path="contract-management" element={<ProtectedRoute allowedRoles={['Procurement Officer', 'Procurement Manager', 'Administrator']} element={<ContractManagement />} />} />
           <Route path="vendor-onboarding-dashboard" element={<ProtectedRoute allowedRoles={['Procurement Manager', 'Administrator']} element={<VendorOnboardingDashboard />} />} />
           
           {/* Shipment Management Routes */}
-          <Route path="shipment/create" element={<ProtectedRoute allowedRoles={['Administrator']} element={<ShipmentCreation />} />} />
+          <Route path="shipment/dashboard/create" element={<ProtectedRoute allowedRoles={['Administrator']} element={<ShipmentCreation />} />} />
           <Route path="shipment/documents/:shipmentId" element={<ProtectedRoute allowedRoles={['Administrator', 'Procurement Manager']} element={<DocumentValidation />} />} />
           <Route path="shipment/exceptions/:shipmentId" element={<ProtectedRoute allowedRoles={['Administrator', 'Procurement Manager']} element={<ExceptionHandling />} />} />
           <Route path="shipment/customs/:shipmentId" element={<ProtectedRoute allowedRoles={['Administrator']} element={<CustomsFiling />} />} />

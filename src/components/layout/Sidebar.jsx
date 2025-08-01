@@ -32,9 +32,9 @@ function Sidebar({ isOpen, onClose }) {
       icon: Users,
       allowedRoles: [ROLES.PROCUREMENT_OFFICER, ROLES.PROCUREMENT_MANAGER],
       children: [
-        { name: 'Vendor Directory', href: '/vendors', icon: Users, allowedRoles: [ROLES.PROCUREMENT_OFFICER, ROLES.PROCUREMENT_MANAGER] },
-        { name: 'Onboarding', href: '/vendor-onboarding-dashboard', icon: UserPlus, allowedRoles: [ROLES.PROCUREMENT_MANAGER, ROLES.ADMINISTRATOR] },
-        { name: 'Contract Management', href: '/contract-management', icon: FileContract, allowedRoles: [ROLES.PROCUREMENT_OFFICER, ROLES.PROCUREMENT_MANAGER] }
+        { name: 'Vendor Directory', href: '/vendors', icon: Users, allowedRoles: [ROLES.PROCUREMENT_OFFICER, ROLES.PROCUREMENT_MANAGER, ROLES.ADMINISTRATOR] },
+        // { name: 'Onboarding', href: '/vendor-onboarding-dashboard', icon: UserPlus, allowedRoles: [ROLES.PROCUREMENT_MANAGER, ROLES.ADMINISTRATOR] },
+        { name: 'Contract Management', href: '/contract-management', icon: FileContract, allowedRoles: [ROLES.PROCUREMENT_OFFICER, ROLES.PROCUREMENT_MANAGER, ROLES.ADMINISTRATOR] }
       ]
     },
     { 
@@ -55,7 +55,7 @@ function Sidebar({ isOpen, onClose }) {
       allowedRoles: [ROLES.ADMINISTRATOR, ROLES.PROCUREMENT_MANAGER],
       children: [
         { name: 'Shipment Dashboard', href: '/shipment/dashboard', icon: LayoutDashboard, allowedRoles: [ROLES.ADMINISTRATOR, ROLES.PROCUREMENT_MANAGER] },
-        { name: 'Create Shipment', href: '/shipment/create', icon: Package, allowedRoles: [ROLES.ADMINISTRATOR] },
+        // { name: 'Create Shipment', href: '/shipment/create', icon: Package, allowedRoles: [ROLES.ADMINISTRATOR] },
         { name: 'Document Management', href: '/shipment/documents', icon: FileSearch, allowedRoles: [ROLES.ADMINISTRATOR, ROLES.PROCUREMENT_MANAGER] },
         { name: 'Exception Management', href: '/shipment/automated-exceptions', icon: AlertTriangle, allowedRoles: [ROLES.ADMINISTRATOR, ROLES.PROCUREMENT_MANAGER] },
         { name: 'Supplier Performance', href: '/shipment/supplier-performance', icon: TrendingUp, allowedRoles: [ROLES.ADMINISTRATOR, ROLES.PROCUREMENT_MANAGER] },

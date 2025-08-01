@@ -1026,70 +1026,87 @@ function ShipmentCreation() {
       {/* Progress Steps */}
       <div className="mb-8">
         <div className="flex items-center justify-between">
-          <div className="flex-1 relative">
-            <div className="flex items-center">
-              <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
-                currentStep >= 1 ? 'bg-primary-600' : 'bg-gray-200'
-              }`}>
-                {currentStep > 1 ? (
-                  <CheckCircle className="w-6 h-6 text-white" />
-                ) : (
-                  <Building className={`w-5 h-5 ${currentStep >= 1 ? 'text-white' : 'text-gray-500'}`} />
-                )}
-              </div>
-              <div className={`ml-3 ${currentStep === 1 ? 'font-medium' : 'font-normal'} ${
+          {/* Step 1 */}
+          <div className="flex items-center flex-1">
+            <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center border-2 ${
+              currentStep >= 1 
+                ? 'bg-primary-600 border-primary-600' 
+                : 'bg-white border-gray-300'
+            }`}>
+              {currentStep > 1 ? (
+                <CheckCircle className="w-6 h-6 text-white" />
+              ) : (
+                <Building className={`w-5 h-5 ${currentStep >= 1 ? 'text-white' : 'text-gray-400'}`} />
+              )}
+            </div>
+            <div className="ml-3 min-w-0 flex-1">
+              <p className={`text-sm font-medium ${
                 currentStep >= 1 ? 'text-gray-900' : 'text-gray-500'
               }`}>
                 Supplier & Locations
-              </div>
+              </p>
             </div>
-            
-            <div className="absolute top-5 left-10 w-full h-0.5 bg-gray-200">
+          </div>
+
+          {/* Connector Line 1 */}
+          <div className="flex-1 px-4">
+            <div className="h-0.5 bg-gray-200 relative">
               <div 
-                className="h-0.5 bg-primary-600 transition-all duration-300"
-                style={{ width: currentStep > 1 ? '100%' : '0%' }}
+                className={`h-0.5 bg-primary-600 transition-all duration-500 ${
+                  currentStep > 1 ? 'w-full' : 'w-0'
+                }`}
               ></div>
             </div>
           </div>
-          
-          <div className="flex-1 relative">
-            <div className="flex items-center">
-              <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
-                currentStep >= 2 ? 'bg-primary-600' : 'bg-gray-200'
-              }`}>
-                {currentStep > 2 ? (
-                  <CheckCircle className="w-6 h-6 text-white" />
-                ) : (
-                  <Truck className={`w-5 h-5 ${currentStep >= 2 ? 'text-white' : 'text-gray-500'}`} />
-                )}
-              </div>
-              <div className={`ml-3 ${currentStep === 2 ? 'font-medium' : 'font-normal'} ${
+
+          {/* Step 2 */}
+          <div className="flex items-center flex-1">
+            <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center border-2 ${
+              currentStep >= 2 
+                ? 'bg-primary-600 border-primary-600' 
+                : 'bg-white border-gray-300'
+            }`}>
+              {currentStep > 2 ? (
+                <CheckCircle className="w-6 h-6 text-white" />
+              ) : (
+                <Truck className={`w-5 h-5 ${currentStep >= 2 ? 'text-white' : 'text-gray-400'}`} />
+              )}
+            </div>
+            <div className="ml-3 min-w-0 flex-1">
+              <p className={`text-sm font-medium ${
                 currentStep >= 2 ? 'text-gray-900' : 'text-gray-500'
               }`}>
                 Shipment Details
-              </div>
+              </p>
             </div>
-            
-            <div className="absolute top-5 left-10 w-full h-0.5 bg-gray-200">
+          </div>
+
+          {/* Connector Line 2 */}
+          <div className="flex-1 px-4">
+            <div className="h-0.5 bg-gray-200 relative">
               <div 
-                className="h-0.5 bg-primary-600 transition-all duration-300"
-                style={{ width: currentStep > 2 ? '100%' : '0%' }}
+                className={`h-0.5 bg-primary-600 transition-all duration-500 ${
+                  currentStep > 2 ? 'w-full' : 'w-0'
+                }`}
               ></div>
             </div>
           </div>
-          
-          <div className="flex-1">
-            <div className="flex items-center">
-              <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
-                currentStep >= 3 ? 'bg-primary-600' : 'bg-gray-200'
-              }`}>
-                <Package className={`w-5 h-5 ${currentStep >= 3 ? 'text-white' : 'text-gray-500'}`} />
-              </div>
-              <div className={`ml-3 ${currentStep === 3 ? 'font-medium' : 'font-normal'} ${
+
+          {/* Step 3 */}
+          <div className="flex items-center flex-1">
+            <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center border-2 ${
+              currentStep >= 3 
+                ? 'bg-primary-600 border-primary-600' 
+                : 'bg-white border-gray-300'
+            }`}>
+              <Package className={`w-5 h-5 ${currentStep >= 3 ? 'text-white' : 'text-gray-400'}`} />
+            </div>
+            <div className="ml-3 min-w-0 flex-1">
+              <p className={`text-sm font-medium ${
                 currentStep >= 3 ? 'text-gray-900' : 'text-gray-500'
               }`}>
                 Items & Completion
-              </div>
+              </p>
             </div>
           </div>
         </div>
